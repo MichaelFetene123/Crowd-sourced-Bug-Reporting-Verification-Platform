@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
+import { AppShellSkeleton } from "@/components/skeletons/app-shell-skeleton";
 import { DashboardSkeleton } from "@/components/skeletons/dashboard-skeleton";
 import { getActiveSessionUser } from "@/server/permissions/rbac";
 
@@ -25,9 +26,9 @@ export default function DashboardLayout({
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-6xl p-6">
+        <AppShellSkeleton>
           <DashboardSkeleton />
-        </div>
+        </AppShellSkeleton>
       }
     >
       <AuthenticatedShell>{children}</AuthenticatedShell>
