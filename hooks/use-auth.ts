@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -33,12 +34,15 @@ export function useRegisterMutation() {
 }
 
 export function useLogoutMutation() {
+  const router = useRouter();
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: () => logoutAction(),
     onSuccess: () => {
       queryClient.clear();
+      router.push("/login");
+      router.refresh();
     },
     onError: () => {
       toast.error("Failed to sign out.");

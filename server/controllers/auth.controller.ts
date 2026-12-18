@@ -67,6 +67,7 @@ export async function registerAction(input: {
   return { ok: true };
 }
 
-export async function logoutAction() {
-  await signOut({ redirectTo: "/login" });
+export async function logoutAction(): Promise<ActionResult> {
+  await signOut({ redirect: false });
+  return { ok: true };
 }
