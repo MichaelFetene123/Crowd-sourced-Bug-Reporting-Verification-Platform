@@ -9,6 +9,11 @@ import type {
   BugReportFilterInput,
   CreateBugReportInput,
 } from "@/lib/validations/bug-reports";
+import type { EnvironmentInput } from "@/lib/validations/evidence";
+import {
+  saveEnvironmentForBugReport,
+  storeConsoleLogsEvidence,
+} from "@/server/services/evidence.service";
 
 export async function listBugReportsForUser(
   userId: string,
@@ -123,8 +128,10 @@ export async function createBugReportWithFiles(params: {
   testerId: string;
   input: CreateBugReportInput;
   files: File[];
+  environment?: EnvironmentInput;
+  consoleLogs?: string;
 }) {
-  const { testerId, input, files } = params;
+  const { testerId, input, files, environment, consoleLogs } = params;
 
   const project = await prisma.project.findUnique({
     where: { id: input.projectId },
@@ -190,6 +197,14 @@ export async function createBugReportWithFiles(params: {
     await prisma.evidence.createMany({
       data: uploaded,
     });
+  }
+
+  if (environment) {
+    await saveEnvironmentForBugReport(bugReport.id, environment);
+  }
+
+  if (consoleLogs && consoleLogs.trim().length > 0) {
+    await storeConsoleLogsEvidence(bugReport.id, consoleLogs);
   }
 
   return { ok: true as const, bugReport };

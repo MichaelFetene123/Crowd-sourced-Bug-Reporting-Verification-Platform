@@ -9,6 +9,7 @@ import {
   EyeIcon,
   FileIcon,
   Loader2Icon,
+  MonitorIcon,
   PaperclipIcon,
   Trash2Icon,
 } from "lucide-react";
@@ -40,10 +41,13 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { collectBrowserEnvironment } from "@/features/evidence/environment-collector";
+import { ScreenRecorder } from "@/features/evidence/screen-recorder";
 import { useCreateBugReportMutation } from "@/hooks/use-bug-reports";
 import { useProjectsQuery, type ProjectListItem } from "@/hooks/use-projects";
 import type { BugSeverity } from "@/lib/generated/prisma/enums";
 import { createBugReportSchema } from "@/lib/validations/bug-reports";
+import type { EnvironmentInput } from "@/lib/validations/evidence";
 
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -69,10 +73,25 @@ export function BugReportForm({
   const [expectedResult, setExpectedResult] = useState("");
   const [actualResult, setActualResult] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const [consoleLogs, setConsoleLogs] = useState("");
+  const [environment, setEnvironment] = useState<EnvironmentInput>(() =>
+    collectBrowserEnvironment(activeProjects[0]?.applicationVersion ?? "1.0.0")
+  );
   const [isReviewing, setIsReviewing] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
 
   const selectedProject = activeProjects.find((p) => p.id === projectId);
+
+  function handleProjectChange(nextProjectId: string) {
+    setProjectId(nextProjectId);
+    const nextProject = activeProjects.find((p) => p.id === nextProjectId);
+    if (nextProject) {
+      setEnvironment((prev) => ({
+        ...prev,
+        applicationVersion: nextProject.applicationVersion,
+      }));
+    }
+  }
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const selected = Array.from(e.target.files ?? []);
@@ -120,6 +139,10 @@ export function BugReportForm({
     formData.set("expectedResult", expectedResult);
     formData.set("actualResult", actualResult);
     formData.set("severity", severity);
+    formData.set("environment", JSON.stringify(environment));
+    if (consoleLogs.trim().length > 0) {
+      formData.set("consoleLogs", consoleLogs);
+    }
     for (const file of files) {
       formData.append("files", file);
     }
@@ -155,7 +178,8 @@ export function BugReportForm({
         <CardHeader>
           <CardTitle>Review Bug Report Before Submission</CardTitle>
           <CardDescription>
-            Confirm the details and attached evidence below before submitting.
+            Confirm the details, environment metadata, and attached evidence
+            before submitting.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
@@ -196,11 +220,26 @@ export function BugReportForm({
             </div>
           </div>
           <Separator />
+          <div className="flex flex-col gap-1">
+            <span className="text-xs text-muted-foreground">
+              Captured Environment
+            </span>
+            <p className="text-sm">
+              {environment.browser} on {environment.operatingSystem} (
+              {environment.deviceType}, {environment.screenResolution}) · v
+              {environment.applicationVersion}
+            </p>
+            <p className="truncate text-xs text-muted-foreground">
+              URL: {environment.pageUrl}
+            </p>
+          </div>
+          <Separator />
           <div className="flex flex-col gap-2">
             <span className="text-xs text-muted-foreground">
               Attachments ({files.length})
+              {consoleLogs.trim() ? " + Console Logs" : ""}
             </span>
-            {files.length === 0 ? (
+            {files.length === 0 && !consoleLogs.trim() ? (
               <p className="text-sm text-muted-foreground">
                 No files attached.
               </p>
@@ -217,6 +256,12 @@ export function BugReportForm({
                     </span>
                   </li>
                 ))}
+                {consoleLogs.trim() && (
+                  <li className="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
+                    <span>Console / JS Error Logs</span>
+                    <span className="text-xs text-muted-foreground">JSON</span>
+                  </li>
+                )}
               </ul>
             )}
           </div>
@@ -253,8 +298,8 @@ export function BugReportForm({
       <CardHeader>
         <CardTitle>Bug Report Details</CardTitle>
         <CardDescription>
-          Provide clear reproduction steps and attach screenshots or supporting
-          files.
+          Provide clear reproduction steps, capture screen recordings, and
+          attach supporting evidence.
         </CardDescription>
       </CardHeader>
       <form onSubmit={handleReview}>
@@ -268,7 +313,7 @@ export function BugReportForm({
             <div className="grid gap-4 md:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor="bug-project">Project</FieldLabel>
-                <Select value={projectId} onValueChange={setProjectId}>
+                <Select value={projectId} onValueChange={handleProjectChange}>
                   <SelectTrigger id="bug-project">
                     <SelectValue placeholder="Select project" />
                   </SelectTrigger>
@@ -364,6 +409,10 @@ export function BugReportForm({
               </Field>
             </div>
 
+            <ScreenRecorder
+              onAttachRecording={(file) => setFiles((prev) => [...prev, file])}
+            />
+
             <Field>
               <FieldLabel htmlFor="bug-files">
                 Screenshots &amp; Supporting Files
@@ -380,6 +429,66 @@ export function BugReportForm({
                 MB each).
               </FieldDescription>
             </Field>
+
+            <Field>
+              <FieldLabel htmlFor="bug-console-logs">
+                Console / SDK Error Logs (Optional)
+              </FieldLabel>
+              <Textarea
+                id="bug-console-logs"
+                rows={3}
+                placeholder="Paste exported BugVerify SDK JSON logs or console error output..."
+                value={consoleLogs}
+                onChange={(e) => setConsoleLogs(e.target.value)}
+              />
+              <FieldDescription>
+                Sensitive tokens and passwords are automatically redacted before
+                storage.
+              </FieldDescription>
+            </Field>
+
+            <div className="flex flex-col gap-3 rounded-lg border p-4">
+              <div className="flex items-center gap-2 text-sm font-medium">
+                <MonitorIcon className="size-4 text-muted-foreground" />
+                <span>Environment Metadata (Auto-collected)</span>
+              </div>
+              <div className="grid gap-3 text-xs text-muted-foreground sm:grid-cols-2">
+                <span>Browser: {environment.browser}</span>
+                <span>OS: {environment.operatingSystem}</span>
+                <span>Device: {environment.deviceType}</span>
+                <span>Resolution: {environment.screenResolution}</span>
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                <Field>
+                  <FieldLabel htmlFor="env-url">Target Page URL</FieldLabel>
+                  <Input
+                    id="env-url"
+                    value={environment.pageUrl}
+                    onChange={(e) =>
+                      setEnvironment((prev) => ({
+                        ...prev,
+                        pageUrl: e.target.value,
+                      }))
+                    }
+                    required
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="env-version">App Version</FieldLabel>
+                  <Input
+                    id="env-version"
+                    value={environment.applicationVersion}
+                    onChange={(e) =>
+                      setEnvironment((prev) => ({
+                        ...prev,
+                        applicationVersion: e.target.value,
+                      }))
+                    }
+                    required
+                  />
+                </Field>
+              </div>
+            </div>
           </FieldGroup>
 
           {files.length > 0 && (

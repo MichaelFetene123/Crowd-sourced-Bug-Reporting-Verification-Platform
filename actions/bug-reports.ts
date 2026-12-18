@@ -7,6 +7,7 @@ import {
   createBugReportSchema,
   type BugReportFilterInput,
 } from "@/lib/validations/bug-reports";
+import { environmentSchema } from "@/lib/validations/evidence";
 import { canAccessProject, requireAuth } from "@/server/permissions/rbac";
 import {
   createBugReportWithFiles,
@@ -84,10 +85,29 @@ export async function createBugReportAction(
     (entry): entry is File => entry instanceof File && entry.size > 0
   );
 
+  let environment: ReturnType<typeof environmentSchema.parse> | undefined;
+  const rawEnvironment = formData.get("environment");
+  if (typeof rawEnvironment === "string" && rawEnvironment.trim().length > 0) {
+    try {
+      const parsedEnv = environmentSchema.safeParse(JSON.parse(rawEnvironment));
+      if (parsedEnv.success) {
+        environment = parsedEnv.data;
+      }
+    } catch {
+      // Ignore malformed environment JSON
+    }
+  }
+
+  const rawConsoleLogs = formData.get("consoleLogs");
+  const consoleLogs =
+    typeof rawConsoleLogs === "string" ? rawConsoleLogs : undefined;
+
   const result = await createBugReportWithFiles({
     testerId: user.id,
     input: parsed.data,
     files,
+    environment,
+    consoleLogs,
   });
 
   if (!result.ok) {

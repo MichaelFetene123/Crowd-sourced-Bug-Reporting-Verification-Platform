@@ -263,20 +263,28 @@ export function ProjectDetailClient({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Target App SDK Key</CardTitle>
+          <CardTitle className="text-base">
+            Target App JavaScript SDK Integration
+          </CardTitle>
           <CardDescription>
-            Use this key in the target web application&apos;s error collector
-            integration (configured in Phase 7).
+            Embed this snippet in the target web application to capture client
+            errors and send them to a bug report using{" "}
+            <code>BugVerify.sendToBug(&quot;BUG-0001&quot;)</code>.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-wrap items-center gap-3">
-          <code className="rounded-md bg-muted px-3 py-1.5 font-mono text-sm">
-            {project.sdkKey}
-          </code>
-          <Button variant="outline" size="sm" onClick={copySdkKey}>
-            <CopyIcon data-icon="inline-start" />
-            Copy key
-          </Button>
+        <CardContent className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <code className="rounded-md bg-muted px-3 py-1.5 font-mono text-sm">
+              {project.sdkKey}
+            </code>
+            <Button variant="outline" size="sm" onClick={copySdkKey}>
+              <CopyIcon data-icon="inline-start" />
+              Copy key
+            </Button>
+          </div>
+          <pre className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">
+            {`<script src="/sdk/bugverify.js"></script>\n<script>\n  BugVerify.init({ sdkKey: "${project.sdkKey}" });\n</script>`}
+          </pre>
         </CardContent>
       </Card>
 
