@@ -1,8 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2Icon, PencilIcon, PlusIcon } from "lucide-react";
+import { Loader2Icon, PencilIcon, PlusIcon, ShieldAlertIcon } from "lucide-react";
 import { TableSkeleton } from "@/components/skeletons/table-skeleton";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -62,6 +72,9 @@ export function AdminUsersClient({
   const [editEmail, setEditEmail] = useState("");
   const [editRole, setEditRole] = useState<UserRole>("TESTER");
   const [editStatus, setEditStatus] = useState<AccountStatus>("ACTIVE");
+  const [confirmAdminAction, setConfirmAdminAction] = useState<
+    "create" | "edit" | null
+  >(null);
 
   function openEditDialog(user: UserListItem) {
     setEditingUser(user);
@@ -71,8 +84,7 @@ export function AdminUsersClient({
     setEditStatus(user.accountStatus);
   }
 
-  async function handleCreateSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function executeCreateUser() {
     const result = await createMutation.mutateAsync({
       name: createName,
       email: createEmail,
@@ -80,6 +92,7 @@ export function AdminUsersClient({
       role: createRole,
     });
     if (result.ok) {
+      setConfirmAdminAction(null);
       setCreateOpen(false);
       setCreateName("");
       setCreateEmail("");
@@ -88,8 +101,16 @@ export function AdminUsersClient({
     }
   }
 
-  async function handleEditSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleCreateSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (createRole === "ADMIN") {
+      setConfirmAdminAction("create");
+      return;
+    }
+    await executeCreateUser();
+  }
+
+  async function executeEditUser() {
     if (!editingUser) return;
     const result = await updateMutation.mutateAsync({
       userId: editingUser.id,
@@ -99,8 +120,21 @@ export function AdminUsersClient({
       accountStatus: editStatus,
     });
     if (result.ok) {
+      setConfirmAdminAction(null);
       setEditingUser(null);
     }
+  }
+
+  async function handleEditSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!editingUser) return;
+    const isPromotingToAdmin =
+      editingUser.role !== "ADMIN" && editRole === "ADMIN";
+    if (isPromotingToAdmin) {
+      setConfirmAdminAction("edit");
+      return;
+    }
+    await executeEditUser();
   }
 
   if (isLoading && users.length === 0) {
@@ -342,6 +376,53 @@ export function AdminUsersClient({
           </form>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog
+        open={Boolean(confirmAdminAction)}
+        onOpenChange={(open) => {
+          if (!open) setConfirmAdminAction(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <div className="flex items-center gap-2 text-destructive">
+              <ShieldAlertIcon className="size-5" />
+              <AlertDialogTitle>Grant Administrator Role?</AlertDialogTitle>
+            </div>
+            <AlertDialogDescription>
+              {confirmAdminAction === "edit"
+                ? `You are about to promote ${editingUser?.name} (${editEmail}) from ${editingUser?.role} to ADMIN. Administrators have full access to manage all users, projects, memberships, and bug assignments.`
+                : `You are about to create ${createName} (${createEmail}) with the ADMIN role. Administrators have full access to manage all users, projects, memberships, and bug assignments.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              disabled={createMutation.isPending || updateMutation.isPending}
+            >
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={createMutation.isPending || updateMutation.isPending}
+              onClick={() => {
+                if (confirmAdminAction === "edit") {
+                  void executeEditUser();
+                } else {
+                  void executeCreateUser();
+                }
+              }}
+            >
+              {(createMutation.isPending || updateMutation.isPending) && (
+                <Loader2Icon
+                  className="animate-spin"
+                  data-icon="inline-start"
+                />
+              )}
+              Confirm &amp; Grant Admin
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
