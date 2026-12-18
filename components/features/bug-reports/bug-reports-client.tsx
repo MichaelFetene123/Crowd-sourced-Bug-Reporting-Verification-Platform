@@ -205,7 +205,7 @@ export function BugReportsClient({
                 <TableHead>Project</TableHead>
                 <TableHead>Severity</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Assignee</TableHead>
+                <TableHead>Assigned Developer</TableHead>
                 <TableHead className="text-right">Evidence</TableHead>
               </TableRow>
             </TableHeader>
