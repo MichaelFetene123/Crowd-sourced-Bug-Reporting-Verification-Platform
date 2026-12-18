@@ -1,8 +1,6 @@
-import { redirect } from "next/navigation";
 import Link from "next/link";
-import { logoutAction } from "@/actions/auth";
+import { redirect } from "next/navigation";
 import { getActiveSessionUser } from "@/server/permissions/rbac";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -19,44 +17,37 @@ export default async function DashboardPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-5xl flex-col gap-6 px-4 py-10">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Welcome, {user.name}
-          </h1>
-          <p className="text-sm text-muted-foreground">{user.email}</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Badge variant="secondary">{user.role}</Badge>
-          <form action={logoutAction}>
-            <Button variant="outline" size="sm" type="submit">
-              Sign out
-            </Button>
-          </form>
-        </div>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Welcome, {user.name}
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Signed in as {user.email} ({user.role})
+        </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Authentication &amp; RBAC Active</CardTitle>
+          <CardTitle>Workspace Overview</CardTitle>
           <CardDescription>
-            Your session is verified against PostgreSQL and role-based access
-            control is enforced.
+            Navigate to your testing projects, user management, or profile.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">
-          <Button asChild variant="default">
+          <Button asChild>
             <Link href="/projects">Projects</Link>
           </Button>
-          <Button asChild variant="outline">
-            <Link href="/bug-reports">Bug Reports</Link>
-          </Button>
+          {user.role === "ADMIN" && (
+            <Button asChild variant="outline">
+              <Link href="/admin/users">Manage Users</Link>
+            </Button>
+          )}
           <Button asChild variant="outline">
             <Link href="/profile">Profile</Link>
           </Button>
         </CardContent>
       </Card>
-    </main>
+    </div>
   );
 }

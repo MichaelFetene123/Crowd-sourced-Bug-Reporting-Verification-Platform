@@ -1,0 +1,141 @@
+"use client";
+
+import { useState } from "react";
+import { Loader2Icon, SaveIcon } from "lucide-react";
+import { ProfileSkeleton } from "@/components/skeletons/profile-skeleton";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import {
+  useProfileQuery,
+  useUpdateProfileMutation,
+  type ProfileData,
+} from "@/hooks/use-users";
+
+export function ProfileForm({
+  userId,
+  initialProfile,
+}: {
+  userId: string;
+  initialProfile: ProfileData;
+}) {
+  const { data: profile, isLoading } = useProfileQuery(userId, initialProfile);
+  const updateMutation = useUpdateProfileMutation(userId);
+
+  const [name, setName] = useState(initialProfile?.name ?? "");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+
+  if (isLoading && !profile) {
+    return <ProfileSkeleton />;
+  }
+
+  if (!profile) {
+    return null;
+  }
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const result = await updateMutation.mutateAsync({
+      name,
+      currentPassword: currentPassword || undefined,
+      newPassword: newPassword || undefined,
+    });
+
+    if (result.ok) {
+      setCurrentPassword("");
+      setNewPassword("");
+    }
+  }
+
+  return (
+    <Card className="max-w-2xl">
+      <CardHeader>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle>Account Profile</CardTitle>
+          <Badge variant="secondary">{profile.role}</Badge>
+        </div>
+        <CardDescription>
+          Update your display name or change your password.
+        </CardDescription>
+      </CardHeader>
+      <form onSubmit={handleSubmit}>
+        <CardContent className="flex flex-col gap-5">
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="profile-email">Email</FieldLabel>
+              <Input id="profile-email" value={profile.email} disabled />
+              <FieldDescription>
+                Email addresses are managed by your administrator.
+              </FieldDescription>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="profile-name">Full name</FieldLabel>
+              <Input
+                id="profile-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                disabled={updateMutation.isPending}
+              />
+            </Field>
+          </FieldGroup>
+
+          <Separator />
+
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="current-password">
+                Current password
+              </FieldLabel>
+              <Input
+                id="current-password"
+                type="password"
+                placeholder="Required only if changing password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                disabled={updateMutation.isPending}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="new-password">New password</FieldLabel>
+              <Input
+                id="new-password"
+                type="password"
+                placeholder="At least 8 characters"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                disabled={updateMutation.isPending}
+              />
+            </Field>
+          </FieldGroup>
+        </CardContent>
+        <CardFooter>
+          <Button type="submit" disabled={updateMutation.isPending}>
+            {updateMutation.isPending ? (
+              <Loader2Icon className="animate-spin" data-icon="inline-start" />
+            ) : (
+              <SaveIcon data-icon="inline-start" />
+            )}
+            {updateMutation.isPending ? "Saving..." : "Save changes"}
+          </Button>
+        </CardFooter>
+      </form>
+    </Card>
+  );
+}
