@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircleIcon, Loader2Icon, LogInIcon } from "lucide-react";
-import { loginAction } from "@/server/controllers/auth.controller";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,6 +16,7 @@ import {
 } from "@/components/ui/card";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useLoginMutation } from "@/hooks/use-auth";
 
 export function LoginForm() {
   const router = useRouter();
@@ -24,22 +24,21 @@ export function LoginForm() {
   const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
   const justRegistered = searchParams.get("registered") === "1";
 
+  const loginMutation = useLoginMutation();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [isPending, setIsPending] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
-    setIsPending(true);
 
     try {
-      const result = await loginAction({ email, password });
+      const result = await loginMutation.mutateAsync({ email, password });
 
       if (!result.ok) {
         setError(result.error);
-        setIsPending(false);
         return;
       }
 
@@ -47,7 +46,6 @@ export function LoginForm() {
       router.refresh();
     } catch {
       setError("An unexpected error occurred. Please try again.");
-      setIsPending(false);
     }
   }
 
@@ -85,7 +83,7 @@ export function LoginForm() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                disabled={isPending}
+                disabled={loginMutation.isPending}
               />
             </Field>
             <Field>
@@ -98,19 +96,23 @@ export function LoginForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                disabled={isPending}
+                disabled={loginMutation.isPending}
               />
             </Field>
           </FieldGroup>
         </CardContent>
         <CardFooter className="flex flex-col gap-3">
-          <Button type="submit" className="w-full" disabled={isPending}>
-            {isPending ? (
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={loginMutation.isPending}
+          >
+            {loginMutation.isPending ? (
               <Loader2Icon className="animate-spin" data-icon="inline-start" />
             ) : (
               <LogInIcon data-icon="inline-start" />
             )}
-            {isPending ? "Signing in..." : "Sign in"}
+            {loginMutation.isPending ? "Signing in..." : "Sign in"}
           </Button>
           <p className="text-center text-sm text-muted-foreground">
             Don&apos;t have an account?{" "}

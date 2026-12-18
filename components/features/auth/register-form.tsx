@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircleIcon, Loader2Icon, UserPlusIcon } from "lucide-react";
-import { registerAction } from "@/server/controllers/auth.controller";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,27 +21,28 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useRegisterMutation } from "@/hooks/use-auth";
 
 type FieldErrors = Record<string, string[] | undefined>;
 
 export function RegisterForm() {
   const router = useRouter();
+  const registerMutation = useRegisterMutation();
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [isPending, setIsPending] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     setFieldErrors({});
-    setIsPending(true);
 
     try {
-      const result = await registerAction({
+      const result = await registerMutation.mutateAsync({
         name,
         email,
         password,
@@ -54,14 +54,12 @@ export function RegisterForm() {
         if (result.fieldErrors) {
           setFieldErrors(result.fieldErrors);
         }
-        setIsPending(false);
         return;
       }
 
       router.push("/login?registered=1");
     } catch {
       setError("An unexpected error occurred. Please try again.");
-      setIsPending(false);
     }
   }
 
@@ -93,7 +91,7 @@ export function RegisterForm() {
                 onChange={(e) => setName(e.target.value)}
                 aria-invalid={Boolean(fieldErrors.name) || undefined}
                 required
-                disabled={isPending}
+                disabled={registerMutation.isPending}
               />
               {fieldErrors.name?.[0] && (
                 <FieldDescription className="text-destructive">
@@ -112,7 +110,7 @@ export function RegisterForm() {
                 onChange={(e) => setEmail(e.target.value)}
                 aria-invalid={Boolean(fieldErrors.email) || undefined}
                 required
-                disabled={isPending}
+                disabled={registerMutation.isPending}
               />
               {fieldErrors.email?.[0] && (
                 <FieldDescription className="text-destructive">
@@ -131,7 +129,7 @@ export function RegisterForm() {
                 onChange={(e) => setPassword(e.target.value)}
                 aria-invalid={Boolean(fieldErrors.password) || undefined}
                 required
-                disabled={isPending}
+                disabled={registerMutation.isPending}
               />
               {fieldErrors.password?.[0] && (
                 <FieldDescription className="text-destructive">
@@ -152,7 +150,7 @@ export function RegisterForm() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 aria-invalid={Boolean(fieldErrors.confirmPassword) || undefined}
                 required
-                disabled={isPending}
+                disabled={registerMutation.isPending}
               />
               {fieldErrors.confirmPassword?.[0] && (
                 <FieldDescription className="text-destructive">
@@ -163,13 +161,17 @@ export function RegisterForm() {
           </FieldGroup>
         </CardContent>
         <CardFooter className="flex flex-col gap-3">
-          <Button type="submit" className="w-full" disabled={isPending}>
-            {isPending ? (
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={registerMutation.isPending}
+          >
+            {registerMutation.isPending ? (
               <Loader2Icon className="animate-spin" data-icon="inline-start" />
             ) : (
               <UserPlusIcon data-icon="inline-start" />
             )}
-            {isPending ? "Creating account..." : "Create account"}
+            {registerMutation.isPending ? "Creating account..." : "Create account"}
           </Button>
           <p className="text-center text-sm text-muted-foreground">
             Already have an account?{" "}

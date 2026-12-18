@@ -12,7 +12,7 @@ import {
   UserIcon,
   UsersIcon,
 } from "lucide-react";
-import { logoutAction } from "@/server/controllers/auth.controller";
+import { useLogoutMutation } from "@/hooks/use-auth";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -72,6 +72,7 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const { data: notifications = [] } = useNotificationsQuery();
+  const logoutMutation = useLogoutMutation();
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   const visibleItems = NAV_ITEMS.filter(
@@ -128,17 +129,17 @@ export function AppShell({
               </span>
             </div>
           </div>
-          <form action={logoutAction}>
-            <Button
-              type="submit"
-              variant="ghost"
-              size="icon"
-              title="Sign out"
-              aria-label="Sign out"
-            >
-              <LogOutIcon />
-            </Button>
-          </form>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            title="Sign out"
+            aria-label="Sign out"
+            disabled={logoutMutation.isPending}
+            onClick={() => logoutMutation.mutate()}
+          >
+            <LogOutIcon />
+          </Button>
         </div>
       </aside>
 
@@ -177,12 +178,17 @@ export function AppShell({
           <div className="flex items-center gap-3">
             <Badge variant="secondary">{user.role}</Badge>
             <ThemeToggle />
-            <form action={logoutAction} className="md:hidden">
-              <Button type="submit" variant="ghost" size="sm">
-                <LogOutIcon data-icon="inline-start" />
-                Sign out
-              </Button>
-            </form>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="md:hidden"
+              disabled={logoutMutation.isPending}
+              onClick={() => logoutMutation.mutate()}
+            >
+              <LogOutIcon data-icon="inline-start" />
+              Sign out
+            </Button>
           </div>
         </header>
 
