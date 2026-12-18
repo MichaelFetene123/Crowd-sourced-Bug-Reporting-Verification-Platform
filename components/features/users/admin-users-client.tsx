@@ -285,13 +285,18 @@ export function AdminUsersClient({
                     </Button>
                     <Button
                       variant="ghost"
-                      size="sm"
-                      className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      size="icon-sm"
+                      aria-label={`Delete ${user.name}`}
+                      title={
+                        user.id === currentAdminId
+                          ? "You cannot delete your own account"
+                          : "Delete user"
+                      }
+                      className="text-destructive hover:bg-destructive/10 hover:text-destructive disabled:pointer-events-auto disabled:cursor-not-allowed"
                       disabled={user.id === currentAdminId}
                       onClick={() => setDeletingUser(user)}
                     >
-                      <Trash2Icon data-icon="inline-start" />
-                      Delete
+                      <Trash2Icon />
                     </Button>
                   </div>
                 </TableCell>

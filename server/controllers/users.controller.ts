@@ -124,5 +124,6 @@ export async function adminDeleteUserAction(input: {
   updateTag(CACHE_TAGS.users);
   updateTag(CACHE_TAGS.user(parsed.data.userId));
   updateTag(CACHE_TAGS.projects);
+  updateTag(CACHE_TAGS.bugReports);
   return { ok: true };
 }

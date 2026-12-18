@@ -199,6 +199,7 @@ export function ProjectMembersCard({
                         <Button
                           variant="ghost"
                           size="sm"
+                          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                           disabled={removeMutation.isPending}
                           onClick={() =>
                             removeMutation.mutate({
