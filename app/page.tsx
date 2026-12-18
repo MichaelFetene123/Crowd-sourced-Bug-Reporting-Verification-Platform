@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BugIcon, ShieldCheckIcon, TerminalIcon, VideoIcon } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -37,11 +38,13 @@ export default function HomePage() {
       </header>
 
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-10 px-4 py-12 sm:py-16">
-        <div className="flex flex-col gap-4">
-          <h1 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
-            Crowdsourced Bug Reporting &amp; Verification Platform
+        <div className="flex flex-col items-start gap-4">
+          <Badge variant="secondary">Beta Testing &amp; QA Platform</Badge>
+          <h1 className="max-w-3xl text-3xl leading-tight font-bold tracking-tight sm:text-5xl">
+            Crowdsourced Bug Reporting{" "}
+            <span className="text-primary">&amp; Verification Platform</span>
           </h1>
-          <p className="max-w-2xl text-base text-muted-foreground">
+          <p className="max-w-2xl text-base text-muted-foreground sm:text-lg">
             Submit structured bug reports with automated screen recordings,
             console error logs, and environment metadata — then track
             investigation and fix verification in one place.
