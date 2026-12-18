@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { getProjectByIdAction } from "@/server/controllers/projects.controller";
 import { ProjectDetailSkeleton } from "@/components/skeletons/project-detail-skeleton";
-import { ProjectDetailClient } from "@/features/projects/project-detail-client";
+import { ProjectDetailClient } from "@/components/features/projects/project-detail-client";
 import { getActiveSessionUser } from "@/server/permissions/rbac";
 
 async function ProjectDetailContent({ projectId }: { projectId: string }) {

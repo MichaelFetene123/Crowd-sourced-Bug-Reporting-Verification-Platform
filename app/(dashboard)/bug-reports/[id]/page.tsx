@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { getBugReportByIdAction } from "@/server/controllers/bug-reports.controller";
 import { BugReportDetailSkeleton } from "@/components/skeletons/bug-report-detail-skeleton";
-import { BugReportDetailClient } from "@/features/bug-reports/bug-report-detail-client";
+import { BugReportDetailClient } from "@/components/features/bug-reports/bug-report-detail-client";
 import { getActiveSessionUser } from "@/server/permissions/rbac";
 
 async function BugReportDetailContent({

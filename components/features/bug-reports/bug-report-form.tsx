@@ -41,8 +41,8 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import { collectBrowserEnvironment } from "@/features/evidence/environment-collector";
-import { ScreenRecorder } from "@/features/evidence/screen-recorder";
+import { collectBrowserEnvironment } from "@/components/features/evidence/environment-collector";
+import { ScreenRecorder } from "@/components/features/evidence/screen-recorder";
 import { useCreateBugReportMutation } from "@/hooks/use-bug-reports";
 import { useProjectsQuery, type ProjectListItem } from "@/hooks/use-projects";
 import type { BugSeverity } from "@/lib/generated/prisma/enums";

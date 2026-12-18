@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getProjectsAction } from "@/server/controllers/projects.controller";
 import { CardGridSkeleton } from "@/components/skeletons/card-grid-skeleton";
-import { ProjectsClient } from "@/features/projects/projects-client";
+import { ProjectsClient } from "@/components/features/projects/projects-client";
 import { getActiveSessionUser } from "@/server/permissions/rbac";
 
 async function ProjectsContent() {

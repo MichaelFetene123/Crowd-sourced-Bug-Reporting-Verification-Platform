@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getUsersAction } from "@/server/controllers/users.controller";
 import { TableSkeleton } from "@/components/skeletons/table-skeleton";
-import { AdminUsersClient } from "@/features/users/admin-users-client";
+import { AdminUsersClient } from "@/components/features/users/admin-users-client";
 import { getActiveSessionUser } from "@/server/permissions/rbac";
 
 async function AdminUsersContent() {

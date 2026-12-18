@@ -32,9 +32,9 @@ import {
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import { BugCommentsCard } from "@/features/bug-reports/bug-comments-card";
-import { BugStatusHistoryCard } from "@/features/bug-reports/bug-status-history-card";
-import { BugVerificationPanel } from "@/features/bug-reports/bug-verification-panel";
+import { BugCommentsCard } from "@/components/features/bug-reports/bug-comments-card";
+import { BugStatusHistoryCard } from "@/components/features/bug-reports/bug-status-history-card";
+import { BugVerificationPanel } from "@/components/features/bug-reports/bug-verification-panel";
 import {
   useBugReportQuery,
   type BugReportDetail,

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getMyProfileAction } from "@/server/controllers/users.controller";
 import { ProfileSkeleton } from "@/components/skeletons/profile-skeleton";
-import { ProfileForm } from "@/features/users/profile-form";
+import { ProfileForm } from "@/components/features/users/profile-form";
 import { getActiveSessionUser } from "@/server/permissions/rbac";
 
 async function ProfileContent() {

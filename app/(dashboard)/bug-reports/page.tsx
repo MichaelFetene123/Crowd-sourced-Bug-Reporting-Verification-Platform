@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getBugReportsAction } from "@/server/controllers/bug-reports.controller";
 import { getProjectsAction } from "@/server/controllers/projects.controller";
 import { TableSkeleton } from "@/components/skeletons/table-skeleton";
-import { BugReportsClient } from "@/features/bug-reports/bug-reports-client";
+import { BugReportsClient } from "@/components/features/bug-reports/bug-reports-client";
 import { getActiveSessionUser } from "@/server/permissions/rbac";
 
 async function BugReportsContent() {

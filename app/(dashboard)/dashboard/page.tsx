@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { DashboardSkeleton } from "@/components/skeletons/dashboard-skeleton";
-import { DashboardClient } from "@/features/dashboard/dashboard-client";
+import { DashboardClient } from "@/components/features/dashboard/dashboard-client";
 import { getDashboardSummaryAction } from "@/server/controllers/dashboard.controller";
 import { getActiveSessionUser } from "@/server/permissions/rbac";
 
