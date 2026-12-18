@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2Icon, SaveIcon } from "lucide-react";
+import { EyeIcon, EyeOffIcon, Loader2Icon, SaveIcon } from "lucide-react";
 import { ProfileSkeleton } from "@/components/skeletons/profile-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,12 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { Separator } from "@/components/ui/separator";
 import {
   useProfileQuery,
@@ -41,6 +47,7 @@ export function ProfileForm({
   const [email, setEmail] = useState(initialProfile?.email ?? "");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
 
   if (isLoading && !profile) {
     return <ProfileSkeleton />;
@@ -127,14 +134,29 @@ export function ProfileForm({
             </Field>
             <Field>
               <FieldLabel htmlFor="new-password">New password</FieldLabel>
-              <Input
-                id="new-password"
-                type="password"
-                placeholder="At least 8 characters"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                disabled={updateMutation.isPending}
-              />
+              <InputGroup>
+                <InputGroupInput
+                  id="new-password"
+                  type={showNewPassword ? "text" : "password"}
+                  placeholder="At least 8 characters"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  disabled={updateMutation.isPending}
+                />
+                <InputGroupAddon align="inline-end">
+                  <InputGroupButton
+                    type="button"
+                    size="icon-xs"
+                    aria-label={
+                      showNewPassword ? "Hide new password" : "Show new password"
+                    }
+                    onClick={() => setShowNewPassword((prev) => !prev)}
+                    disabled={updateMutation.isPending}
+                  >
+                    {showNewPassword ? <EyeOffIcon /> : <EyeIcon />}
+                  </InputGroupButton>
+                </InputGroupAddon>
+              </InputGroup>
             </Field>
           </FieldGroup>
         </CardContent>
