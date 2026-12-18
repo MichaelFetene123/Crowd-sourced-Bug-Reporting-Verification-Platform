@@ -4,7 +4,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
@@ -27,11 +26,6 @@ export default function NotFoundPage() {
             The page you are looking for does not exist or may have been moved.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            Check the URL for typos or return to the home page to continue.
-          </p>
-        </CardContent>
         <CardFooter className="justify-center">
           <Button asChild>
             <Link href="/">
