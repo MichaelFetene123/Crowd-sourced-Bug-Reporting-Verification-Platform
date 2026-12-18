@@ -1,8 +1,9 @@
-import type { UserRole } from "@/lib/generated/prisma/enums";
+"use server";
+
+import { requireAuth } from "@/server/permissions/rbac";
 import { getDashboardSummaryCached } from "@/server/services/dashboard.service";
 
-export const dashboardController = {
-  async getSummary(userId: string, role: UserRole) {
-    return getDashboardSummaryCached(userId, role);
-  },
-};
+export async function getDashboardSummaryAction() {
+  const user = await requireAuth();
+  return getDashboardSummaryCached(user.id, user.role);
+}

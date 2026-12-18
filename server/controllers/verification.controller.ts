@@ -1,10 +1,18 @@
-import type { UserRole } from "@/lib/generated/prisma/enums";
+"use server";
+
+import { updateTag } from "next/cache";
+import { CACHE_TAGS } from "@/components/cache-keys";
+import type { BugStatus } from "@/lib/generated/prisma/enums";
 import {
   addCommentSchema,
   assignBugSchema,
   transitionBugStatusSchema,
 } from "@/lib/validations/verification";
-import { canAccessProject } from "@/server/permissions/rbac";
+import {
+  canAccessProject,
+  requireAuth,
+  requireRole,
+} from "@/server/permissions/rbac";
 import { getBugReportById } from "@/server/services/bug-reports.service";
 import {
   addBugComment,
@@ -12,86 +20,122 @@ import {
   listAssignableDevelopers,
   transitionBugStatus,
 } from "@/server/services/verification.service";
+import type { ActionResult } from "./auth.controller";
 
-export const verificationController = {
-  async listDevelopers(projectId: string) {
-    return listAssignableDevelopers(projectId);
-  },
+export async function getAssignableDevelopersAction(projectId: string) {
+  await requireRole(["ADMIN"]);
+  return listAssignableDevelopers(projectId);
+}
 
-  async assignDeveloper(adminId: string, input: unknown) {
-    const parsed = assignBugSchema.safeParse(input);
-    if (!parsed.success) {
-      return { ok: false as const, error: "Invalid assignment request." };
-    }
+export async function assignDeveloperAction(input: {
+  bugReportId: string;
+  developerId: string;
+}): Promise<ActionResult> {
+  const admin = await requireRole(["ADMIN"]);
+  const parsed = assignBugSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: "Invalid assignment request." };
+  }
 
-    return assignDeveloperToBug({
-      bugReportId: parsed.data.bugReportId,
-      developerId: parsed.data.developerId,
-      adminId,
-    });
-  },
+  const result = await assignDeveloperToBug({
+    bugReportId: parsed.data.bugReportId,
+    developerId: parsed.data.developerId,
+    adminId: admin.id,
+  });
+  if (!result.ok) {
+    return result;
+  }
 
-  async transitionStatus(
-    actor: { id: string; role: UserRole },
-    input: unknown
-  ) {
-    const parsed = transitionBugStatusSchema.safeParse(input);
-    if (!parsed.success) {
-      return { ok: false as const, error: "Invalid status transition." };
-    }
+  updateTag(CACHE_TAGS.bugReport(result.bugReportId));
+  updateTag(CACHE_TAGS.bugReports);
+  updateTag(CACHE_TAGS.userBugReports(result.notifiedUserIds[0]));
+  for (const uid of result.notifiedUserIds) {
+    updateTag(CACHE_TAGS.notifications(uid));
+  }
+  return { ok: true };
+}
 
-    const report = await getBugReportById(parsed.data.bugReportId);
-    if (!report) {
-      return { ok: false as const, error: "Bug report not found." };
-    }
+export async function transitionBugStatusAction(input: {
+  bugReportId: string;
+  newStatus: BugStatus;
+  note?: string;
+}): Promise<ActionResult> {
+  const actor = await requireAuth();
+  const parsed = transitionBugStatusSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: "Invalid status transition." };
+  }
 
-    const allowed = await canAccessProject(
-      actor.id,
-      actor.role,
-      report.projectId
-    );
-    if (!allowed) {
-      return {
-        ok: false as const,
-        error: "You do not have access to this project.",
-      };
-    }
+  const report = await getBugReportById(parsed.data.bugReportId);
+  if (!report) {
+    return { ok: false, error: "Bug report not found." };
+  }
 
-    return transitionBugStatus({
-      bugReportId: parsed.data.bugReportId,
-      newStatus: parsed.data.newStatus,
-      actor,
-      note: parsed.data.note,
-    });
-  },
+  const allowed = await canAccessProject(
+    actor.id,
+    actor.role,
+    report.projectId
+  );
+  if (!allowed) {
+    return { ok: false, error: "You do not have access to this project." };
+  }
 
-  async addComment(actor: { id: string; role: UserRole }, input: unknown) {
-    const parsed = addCommentSchema.safeParse(input);
-    if (!parsed.success) {
-      return { ok: false as const, error: "Comment cannot be empty." };
-    }
+  const result = await transitionBugStatus({
+    bugReportId: parsed.data.bugReportId,
+    newStatus: parsed.data.newStatus,
+    actor,
+    note: parsed.data.note,
+  });
+  if (!result.ok) {
+    return result;
+  }
 
-    const report = await getBugReportById(parsed.data.bugReportId);
-    if (!report) {
-      return { ok: false as const, error: "Bug report not found." };
-    }
+  updateTag(CACHE_TAGS.bugReport(result.bugReportId));
+  updateTag(CACHE_TAGS.bugReports);
+  updateTag(CACHE_TAGS.userBugReports(actor.id));
+  for (const uid of result.notifiedUserIds) {
+    updateTag(CACHE_TAGS.userBugReports(uid));
+    updateTag(CACHE_TAGS.notifications(uid));
+  }
+  return { ok: true };
+}
 
-    const allowed = await canAccessProject(
-      actor.id,
-      actor.role,
-      report.projectId
-    );
-    if (!allowed) {
-      return {
-        ok: false as const,
-        error: "You do not have access to this project.",
-      };
-    }
+export async function addCommentAction(input: {
+  bugReportId: string;
+  content: string;
+}): Promise<ActionResult> {
+  const actor = await requireAuth();
+  const parsed = addCommentSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: "Comment cannot be empty." };
+  }
 
-    return addBugComment({
-      bugReportId: parsed.data.bugReportId,
-      userId: actor.id,
-      content: parsed.data.content,
-    });
-  },
-};
+  const report = await getBugReportById(parsed.data.bugReportId);
+  if (!report) {
+    return { ok: false, error: "Bug report not found." };
+  }
+
+  const allowed = await canAccessProject(
+    actor.id,
+    actor.role,
+    report.projectId
+  );
+  if (!allowed) {
+    return { ok: false, error: "You do not have access to this project." };
+  }
+
+  const result = await addBugComment({
+    bugReportId: parsed.data.bugReportId,
+    userId: actor.id,
+    content: parsed.data.content,
+  });
+  if (!result.ok) {
+    return result;
+  }
+
+  updateTag(CACHE_TAGS.bugReport(result.bugReportId));
+  for (const uid of result.notifiedUserIds) {
+    updateTag(CACHE_TAGS.notifications(uid));
+  }
+  return { ok: true };
+}

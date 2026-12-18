@@ -1,7 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { CACHE_TAGS } from "@/components/cache-keys";
-import { evidenceController } from "@/server/controllers/evidence.controller";
+import { ingestSdkLogsController } from "@/server/controllers/evidence.controller";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -16,7 +16,7 @@ export async function OPTIONS() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const result = await evidenceController.ingestSdkLogs(body);
+    const result = await ingestSdkLogsController(body);
 
     if (!result.ok) {
       return NextResponse.json(

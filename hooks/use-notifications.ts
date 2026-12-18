@@ -7,7 +7,7 @@ import {
   getNotificationsAction,
   markAllNotificationsReadAction,
   markNotificationReadAction,
-} from "@/server/controllers/notifications.actions";
+} from "@/server/controllers/notifications.controller";
 
 export type NotificationItem = Awaited<
   ReturnType<typeof getNotificationsAction>

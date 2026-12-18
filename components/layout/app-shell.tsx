@@ -12,7 +12,7 @@ import {
   UserIcon,
   UsersIcon,
 } from "lucide-react";
-import { logoutAction } from "@/server/controllers/auth.actions";
+import { logoutAction } from "@/server/controllers/auth.controller";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

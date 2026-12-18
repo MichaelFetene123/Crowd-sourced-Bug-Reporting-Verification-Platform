@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { NotificationsSkeleton } from "@/components/skeletons/notifications-skeleton";
 import { NotificationsClient } from "@/features/notifications/notifications-client";
-import { getNotificationsAction } from "@/server/controllers/notifications.actions";
+import { getNotificationsAction } from "@/server/controllers/notifications.controller";
 import { getActiveSessionUser } from "@/server/permissions/rbac";
 
 async function NotificationsContent() {

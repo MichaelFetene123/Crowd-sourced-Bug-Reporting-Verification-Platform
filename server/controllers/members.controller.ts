@@ -1,10 +1,17 @@
-import type { UserRole } from "@/lib/generated/prisma/enums";
+"use server";
+
+import { updateTag } from "next/cache";
+import { CACHE_TAGS } from "@/components/cache-keys";
 import {
   addProjectMemberSchema,
   joinProjectSchema,
   removeProjectMemberSchema,
 } from "@/lib/validations/members";
-import { canAccessProject } from "@/server/permissions/rbac";
+import {
+  canAccessProject,
+  requireAuth,
+  requireRole,
+} from "@/server/permissions/rbac";
 import {
   addProjectMember,
   joinActiveProject,
@@ -13,77 +20,95 @@ import {
   listProjectMembers,
   removeProjectMember,
 } from "@/server/services/members.service";
+import type { ActionResult } from "./auth.controller";
 
-export const membersController = {
-  async listMembers(userId: string, role: UserRole, projectId: string) {
-    const allowed = await canAccessProject(userId, role, projectId);
-    if (!allowed) {
-      return [];
-    }
-    return listProjectMembers(projectId);
-  },
+export async function getProjectMembersAction(projectId: string) {
+  const user = await requireAuth();
+  const allowed = await canAccessProject(user.id, user.role, projectId);
+  if (!allowed) {
+    return [];
+  }
+  return listProjectMembers(projectId);
+}
 
-  async listEligibleUsers(projectId: string) {
-    return listEligibleUsersForProject(projectId);
-  },
+export async function getEligibleUsersAction(projectId: string) {
+  await requireRole(["ADMIN"]);
+  return listEligibleUsersForProject(projectId);
+}
 
-  async addMember(input: unknown) {
-    const parsed = addProjectMemberSchema.safeParse(input);
-    if (!parsed.success) {
-      return { ok: false as const, error: "Invalid member selection." };
-    }
+export async function addProjectMemberAction(input: {
+  projectId: string;
+  userId: string;
+}): Promise<ActionResult> {
+  await requireRole(["ADMIN"]);
+  const parsed = addProjectMemberSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: "Invalid member selection." };
+  }
 
-    const result = await addProjectMember(
-      parsed.data.projectId,
-      parsed.data.userId
-    );
-    if (!result.ok) {
-      return { ok: false as const, error: result.error };
-    }
+  const result = await addProjectMember(
+    parsed.data.projectId,
+    parsed.data.userId
+  );
+  if (!result.ok) {
+    return { ok: false, error: result.error };
+  }
 
-    return {
-      ok: true as const,
-      projectId: parsed.data.projectId,
-      userId: parsed.data.userId,
-    };
-  },
+  updateTag(CACHE_TAGS.project(parsed.data.projectId));
+  updateTag(CACHE_TAGS.projectMembers(parsed.data.projectId));
+  updateTag(CACHE_TAGS.projects);
+  updateTag(CACHE_TAGS.userProjects(parsed.data.userId));
+  updateTag(CACHE_TAGS.notifications(parsed.data.userId));
+  return { ok: true };
+}
 
-  async removeMember(input: unknown) {
-    const parsed = removeProjectMemberSchema.safeParse(input);
-    if (!parsed.success) {
-      return { ok: false as const, error: "Invalid member removal request." };
-    }
+export async function removeProjectMemberAction(input: {
+  projectId: string;
+  userId: string;
+}): Promise<ActionResult> {
+  await requireRole(["ADMIN"]);
+  const parsed = removeProjectMemberSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: "Invalid member removal request." };
+  }
 
-    const result = await removeProjectMember(
-      parsed.data.projectId,
-      parsed.data.userId
-    );
-    if (!result.ok) {
-      return { ok: false as const, error: result.error };
-    }
+  const result = await removeProjectMember(
+    parsed.data.projectId,
+    parsed.data.userId
+  );
+  if (!result.ok) {
+    return { ok: false, error: result.error };
+  }
 
-    return {
-      ok: true as const,
-      projectId: parsed.data.projectId,
-      userId: parsed.data.userId,
-    };
-  },
+  updateTag(CACHE_TAGS.project(parsed.data.projectId));
+  updateTag(CACHE_TAGS.projectMembers(parsed.data.projectId));
+  updateTag(CACHE_TAGS.projects);
+  updateTag(CACHE_TAGS.userProjects(parsed.data.userId));
+  return { ok: true };
+}
 
-  async listJoinableProjects(userId: string) {
-    return listJoinableProjectsForTester(userId);
-  },
+export async function getJoinableProjectsAction() {
+  const user = await requireRole(["TESTER"]);
+  return listJoinableProjectsForTester(user.id);
+}
 
-  async joinProject(userId: string, input: unknown) {
-    const parsed = joinProjectSchema.safeParse(input);
-    if (!parsed.success) {
-      return { ok: false as const, error: "Invalid project ID." };
-    }
+export async function joinProjectAction(input: {
+  projectId: string;
+}): Promise<ActionResult> {
+  const user = await requireRole(["TESTER"]);
+  const parsed = joinProjectSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: "Invalid project ID." };
+  }
 
-    const result = await joinActiveProject(userId, parsed.data.projectId);
-    if (!result.ok) {
-      return { ok: false as const, error: result.error };
-    }
+  const result = await joinActiveProject(user.id, parsed.data.projectId);
+  if (!result.ok) {
+    return { ok: false, error: result.error };
+  }
 
-    return { ok: true as const, projectId: parsed.data.projectId };
-  },
-};
+  updateTag(CACHE_TAGS.project(parsed.data.projectId));
+  updateTag(CACHE_TAGS.projectMembers(parsed.data.projectId));
+  updateTag(CACHE_TAGS.projects);
+  updateTag(CACHE_TAGS.userProjects(user.id));
+  return { ok: true };
+}

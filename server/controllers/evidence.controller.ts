@@ -1,63 +1,62 @@
-import { canAccessProject } from "@/server/permissions/rbac";
-import type { UserRole } from "@/lib/generated/prisma/enums";
+"use server";
+
+import { updateTag } from "next/cache";
+import { CACHE_TAGS } from "@/components/cache-keys";
 import {
   attachConsoleLogsSchema,
   sdkLogsPayloadSchema,
 } from "@/lib/validations/evidence";
+import { canAccessProject, requireAuth } from "@/server/permissions/rbac";
 import { getBugReportById } from "@/server/services/bug-reports.service";
 import {
   ingestSdkLogsByCode,
   storeConsoleLogsEvidence,
 } from "@/server/services/evidence.service";
+import type { ActionResult } from "./auth.controller";
 
-export const evidenceController = {
-  async attachConsoleLogs(
-    user: { id: string; role: UserRole },
-    input: unknown
-  ) {
-    const parsed = attachConsoleLogsSchema.safeParse(input);
-    if (!parsed.success) {
-      return {
-        ok: false as const,
-        error: "Please provide valid console logs.",
-      };
-    }
+export async function attachConsoleLogsAction(input: {
+  bugReportId: string;
+  logsJson: string;
+}): Promise<ActionResult<{ evidenceId: string }>> {
+  const user = await requireAuth();
+  const parsed = attachConsoleLogsSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: "Please provide valid console logs." };
+  }
 
-    const report = await getBugReportById(parsed.data.bugReportId);
-    if (!report) {
-      return { ok: false as const, error: "Bug report not found." };
-    }
+  const report = await getBugReportById(parsed.data.bugReportId);
+  if (!report) {
+    return { ok: false, error: "Bug report not found." };
+  }
 
-    const allowed = await canAccessProject(
-      user.id,
-      user.role,
-      report.projectId
-    );
-    if (!allowed) {
-      return {
-        ok: false as const,
-        error: "You do not have permission to modify this bug report.",
-      };
-    }
+  const allowed = await canAccessProject(user.id, user.role, report.projectId);
+  if (!allowed) {
+    return {
+      ok: false,
+      error: "You do not have permission to modify this bug report.",
+    };
+  }
 
-    const evidence = await storeConsoleLogsEvidence(
-      report.id,
-      parsed.data.logsJson
-    );
+  const evidence = await storeConsoleLogsEvidence(
+    report.id,
+    parsed.data.logsJson
+  );
 
-    return { ok: true as const, evidence };
-  },
+  updateTag(CACHE_TAGS.bugReport(input.bugReportId));
+  updateTag(CACHE_TAGS.bugReports);
 
-  async ingestSdkLogs(payload: unknown) {
-    const parsed = sdkLogsPayloadSchema.safeParse(payload);
-    if (!parsed.success) {
-      return {
-        ok: false as const,
-        error: "Invalid SDK log payload.",
-        issues: parsed.error.flatten().fieldErrors,
-      };
-    }
+  return { ok: true, data: { evidenceId: evidence.id } };
+}
 
-    return ingestSdkLogsByCode(parsed.data);
-  },
-};
+export async function ingestSdkLogsController(payload: unknown) {
+  const parsed = sdkLogsPayloadSchema.safeParse(payload);
+  if (!parsed.success) {
+    return {
+      ok: false as const,
+      error: "Invalid SDK log payload.",
+      issues: parsed.error.flatten().fieldErrors,
+    };
+  }
+
+  return ingestSdkLogsByCode(parsed.data);
+}

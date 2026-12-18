@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { attachConsoleLogsAction } from "@/server/controllers/evidence.actions";
+import { attachConsoleLogsAction } from "@/server/controllers/evidence.controller";
 import { QUERY_KEYS } from "@/components/cache-keys";
 
 export function useAttachConsoleLogsMutation(bugReportId: string) {

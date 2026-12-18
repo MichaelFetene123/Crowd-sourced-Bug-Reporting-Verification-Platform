@@ -9,7 +9,7 @@ import {
   getProjectMembersAction,
   joinProjectAction,
   removeProjectMemberAction,
-} from "@/server/controllers/members.actions";
+} from "@/server/controllers/members.controller";
 import { QUERY_KEYS } from "@/components/cache-keys";
 
 export type ProjectMemberItem = Awaited<

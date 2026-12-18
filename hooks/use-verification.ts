@@ -8,7 +8,7 @@ import {
   assignDeveloperAction,
   getAssignableDevelopersAction,
   transitionBugStatusAction,
-} from "@/server/controllers/verification.actions";
+} from "@/server/controllers/verification.controller";
 
 export function useAssignableDevelopersQuery(
   projectId: string,

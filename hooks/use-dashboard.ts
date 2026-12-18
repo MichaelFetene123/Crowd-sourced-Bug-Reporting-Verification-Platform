@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { QUERY_KEYS } from "@/components/cache-keys";
-import { getDashboardSummaryAction } from "@/server/controllers/dashboard.actions";
+import { getDashboardSummaryAction } from "@/server/controllers/dashboard.controller";
 
 export type DashboardSummary = Awaited<
   ReturnType<typeof getDashboardSummaryAction>
