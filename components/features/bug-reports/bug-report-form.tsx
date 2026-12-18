@@ -57,15 +57,20 @@ function formatBytes(bytes: number) {
 
 export function BugReportForm({
   initialProjects,
+  initialProjectId,
 }: {
   initialProjects: ProjectListItem[];
+  initialProjectId?: string;
 }) {
   const router = useRouter();
   const { data: projects = [] } = useProjectsQuery(initialProjects);
   const activeProjects = projects.filter((p) => p.status === "ACTIVE");
   const createMutation = useCreateBugReportMutation();
 
-  const [projectId, setProjectId] = useState(activeProjects[0]?.id ?? "");
+  const defaultProject =
+    activeProjects.find((p) => p.id === initialProjectId) ?? activeProjects[0];
+
+  const [projectId, setProjectId] = useState(defaultProject?.id ?? "");
   const [title, setTitle] = useState("");
   const [severity, setSeverity] = useState<BugSeverity>("MEDIUM");
   const [description, setDescription] = useState("");

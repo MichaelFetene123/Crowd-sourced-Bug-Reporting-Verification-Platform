@@ -58,12 +58,14 @@ export function BugReportsClient({
   role,
   initialReports,
   initialProjects,
+  initialProjectId,
 }: {
   role: UserRole;
   initialReports: BugReportListItem[];
   initialProjects: ProjectListItem[];
+  initialProjectId?: string;
 }) {
-  const [projectId, setProjectId] = useState<string>("all");
+  const [projectId, setProjectId] = useState<string>(initialProjectId || "all");
   const [status, setStatus] = useState<string>("all");
   const [severity, setSeverity] = useState<string>("all");
 

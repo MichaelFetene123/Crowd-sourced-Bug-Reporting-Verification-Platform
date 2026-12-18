@@ -48,6 +48,9 @@ export async function assignDeveloperAction(input: {
 
   updateTag(CACHE_TAGS.bugReport(result.bugReportId));
   updateTag(CACHE_TAGS.bugReports);
+  updateTag(CACHE_TAGS.project(result.projectId));
+  updateTag(CACHE_TAGS.projectMembers(result.projectId));
+  updateTag(CACHE_TAGS.userProjects(input.developerId));
   updateTag(CACHE_TAGS.userBugReports(result.notifiedUserIds[0]));
   for (const uid of result.notifiedUserIds) {
     updateTag(CACHE_TAGS.notifications(uid));

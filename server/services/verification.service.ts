@@ -86,6 +86,20 @@ export async function assignDeveloperToBug(params: {
       });
     }
 
+    await tx.projectMember.upsert({
+      where: {
+        projectId_userId: {
+          projectId: report.projectId,
+          userId: developerId,
+        },
+      },
+      update: {},
+      create: {
+        projectId: report.projectId,
+        userId: developerId,
+      },
+    });
+
     await tx.notification.create({
       data: {
         userId: developerId,

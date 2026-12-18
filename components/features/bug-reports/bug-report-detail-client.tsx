@@ -196,6 +196,12 @@ export function BugReportDetailClient({
                 {report.environment.pageUrl}
               </p>
             </div>
+            <div>
+              <span className="text-xs text-muted-foreground">Captured At</span>
+              <p className="font-medium">
+                {new Date(report.environment.capturedAt).toLocaleString()}
+              </p>
+            </div>
           </CardContent>
         </Card>
       )}

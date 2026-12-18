@@ -1,19 +1,26 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { getBugReportsAction } from "@/server/controllers/bug-reports.controller";
-import { getProjectsAction } from "@/server/controllers/projects.controller";
 import { TableSkeleton } from "@/components/skeletons/table-skeleton";
 import { BugReportsClient } from "@/components/features/bug-reports/bug-reports-client";
+import { getBugReportsAction } from "@/server/controllers/bug-reports.controller";
+import { getProjectsAction } from "@/server/controllers/projects.controller";
 import { getActiveSessionUser } from "@/server/permissions/rbac";
 
-async function BugReportsContent() {
-  const user = await getActiveSessionUser();
+async function BugReportsContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ projectId?: string }>;
+}) {
+  const [{ projectId }, user] = await Promise.all([
+    searchParams,
+    getActiveSessionUser(),
+  ]);
   if (!user) {
     redirect("/login");
   }
 
   const [reports, projects] = await Promise.all([
-    getBugReportsAction(),
+    getBugReportsAction(projectId ? { projectId } : undefined),
     getProjectsAction(),
   ]);
 
@@ -22,11 +29,16 @@ async function BugReportsContent() {
       role={user.role}
       initialReports={reports}
       initialProjects={projects}
+      initialProjectId={projectId}
     />
   );
 }
 
-export default function BugReportsPage() {
+export default function BugReportsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ projectId?: string }>;
+}) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
@@ -36,7 +48,7 @@ export default function BugReportsPage() {
         </p>
       </div>
       <Suspense fallback={<TableSkeleton rows={6} columns={6} />}>
-        <BugReportsContent />
+        <BugReportsContent searchParams={searchParams} />
       </Suspense>
     </div>
   );
