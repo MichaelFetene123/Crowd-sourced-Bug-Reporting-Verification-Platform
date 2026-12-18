@@ -217,12 +217,13 @@ export function BugVerificationPanel({
                   disabled={transitionMutation.isPending}
                   onClick={() => handleTransition(nextStatus)}
                 >
-                  {transitionMutation.isPending && (
-                    <Loader2Icon
-                      className="animate-spin"
-                      data-icon="inline-start"
-                    />
-                  )}
+                  {transitionMutation.isPending &&
+                    transitionMutation.variables?.newStatus === nextStatus && (
+                      <Loader2Icon
+                        className="animate-spin"
+                        data-icon="inline-start"
+                      />
+                    )}
                   Mark as {nextStatus.replaceAll("_", " ")}
                 </Button>
               ))}
