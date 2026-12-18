@@ -1,3 +1,5 @@
+import { cacheLife, cacheTag } from "next/cache";
+import { CACHE_TAGS } from "@/components/cache-keys";
 import { prisma } from "@/lib/db/prisma";
 import type { UserRole } from "@/lib/generated/prisma/enums";
 import {
@@ -20,6 +22,10 @@ export async function listBugReportsForUser(
   role: UserRole,
   filters?: BugReportFilterInput
 ) {
+  "use cache";
+  cacheTag(CACHE_TAGS.bugReports, CACHE_TAGS.userBugReports(userId));
+  cacheLife("minutes");
+
   return prisma.bugReport.findMany({
     where: {
       ...(role === "ADMIN"
@@ -54,6 +60,10 @@ export async function listBugReportsForUser(
 }
 
 export async function getBugReportById(bugReportId: string) {
+  "use cache";
+  cacheTag(CACHE_TAGS.bugReport(bugReportId));
+  cacheLife("minutes");
+
   return prisma.bugReport.findUnique({
     where: { id: bugReportId },
     include: {

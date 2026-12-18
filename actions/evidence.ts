@@ -1,5 +1,7 @@
 "use server";
 
+import { updateTag } from "next/cache";
+import { CACHE_TAGS } from "@/components/cache-keys";
 import { requireAuth } from "@/server/permissions/rbac";
 import { evidenceController } from "@/server/controllers/evidence.controller";
 import type { ActionResult } from "./auth";
@@ -14,6 +16,9 @@ export async function attachConsoleLogsAction(input: {
   if (!result.ok) {
     return { ok: false, error: result.error };
   }
+
+  updateTag(CACHE_TAGS.bugReport(input.bugReportId));
+  updateTag(CACHE_TAGS.bugReports);
 
   return { ok: true, data: { evidenceId: result.evidence.id } };
 }

@@ -55,6 +55,7 @@ export async function addProjectMemberAction(input: {
   }
 
   updateTag(CACHE_TAGS.project(parsed.data.projectId));
+  updateTag(CACHE_TAGS.projectMembers(parsed.data.projectId));
   updateTag(CACHE_TAGS.projects);
   updateTag(CACHE_TAGS.userProjects(parsed.data.userId));
   return { ok: true };
@@ -79,6 +80,7 @@ export async function removeProjectMemberAction(input: {
   }
 
   updateTag(CACHE_TAGS.project(parsed.data.projectId));
+  updateTag(CACHE_TAGS.projectMembers(parsed.data.projectId));
   updateTag(CACHE_TAGS.projects);
   updateTag(CACHE_TAGS.userProjects(parsed.data.userId));
   return { ok: true };
@@ -104,6 +106,7 @@ export async function joinProjectAction(input: {
   }
 
   updateTag(CACHE_TAGS.project(parsed.data.projectId));
+  updateTag(CACHE_TAGS.projectMembers(parsed.data.projectId));
   updateTag(CACHE_TAGS.projects);
   updateTag(CACHE_TAGS.userProjects(user.id));
   return { ok: true };

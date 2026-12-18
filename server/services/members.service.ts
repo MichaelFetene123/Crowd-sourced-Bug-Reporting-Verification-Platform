@@ -1,6 +1,12 @@
+import { cacheLife, cacheTag } from "next/cache";
+import { CACHE_TAGS } from "@/components/cache-keys";
 import { prisma } from "@/lib/db/prisma";
 
 export async function listProjectMembers(projectId: string) {
+  "use cache";
+  cacheTag(CACHE_TAGS.projectMembers(projectId));
+  cacheLife("minutes");
+
   return prisma.projectMember.findMany({
     where: { projectId },
     orderBy: { joinedAt: "asc" },
@@ -19,6 +25,10 @@ export async function listProjectMembers(projectId: string) {
 }
 
 export async function listEligibleUsersForProject(projectId: string) {
+  "use cache";
+  cacheTag(CACHE_TAGS.projectMembers(projectId), CACHE_TAGS.users);
+  cacheLife("minutes");
+
   return prisma.user.findMany({
     where: {
       accountStatus: "ACTIVE",
@@ -93,6 +103,10 @@ export async function removeProjectMember(projectId: string, userId: string) {
 }
 
 export async function listJoinableProjectsForTester(userId: string) {
+  "use cache";
+  cacheTag(CACHE_TAGS.projects, CACHE_TAGS.userProjects(userId));
+  cacheLife("minutes");
+
   return prisma.project.findMany({
     where: {
       status: "ACTIVE",

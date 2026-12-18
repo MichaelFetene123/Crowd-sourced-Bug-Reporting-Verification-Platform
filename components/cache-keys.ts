@@ -6,6 +6,7 @@ export const CACHE_TAGS = {
   project: (id: string) => `project-${id}`,
   projectMembers: (projectId: string) => `project-members-${projectId}`,
   bugReports: "bug-reports",
+  userBugReports: (userId: string) => `user-bug-reports-${userId}`,
   bugReport: (id: string) => `bug-report-${id}`,
   notifications: (userId: string) => `notifications-${userId}`,
 } as const;

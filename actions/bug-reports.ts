@@ -116,6 +116,8 @@ export async function createBugReportAction(
 
   updateTag(CACHE_TAGS.projects);
   updateTag(CACHE_TAGS.project(parsed.data.projectId));
+  updateTag(CACHE_TAGS.bugReports);
+  updateTag(CACHE_TAGS.userBugReports(user.id));
 
   return {
     ok: true,

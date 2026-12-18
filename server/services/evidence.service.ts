@@ -93,5 +93,9 @@ export async function ingestSdkLogsByCode(params: {
 
   const serialized = JSON.stringify(params.logs, null, 2);
   const evidence = await storeConsoleLogsEvidence(bugReport.id, serialized);
-  return { ok: true as const, evidenceId: evidence.id };
+  return {
+    ok: true as const,
+    evidenceId: evidence.id,
+    bugReportId: bugReport.id,
+  };
 }
