@@ -1,0 +1,217 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  TESTER
+  DEVELOPER
+}
+
+enum AccountStatus {
+  ACTIVE
+  DEACTIVATED
+}
+
+enum ProjectStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum BugSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum BugStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  ASSIGNED
+  IN_PROGRESS
+  FIXED
+  VERIFIED
+  CLOSED
+  REJECTED
+  DUPLICATE
+  REOPENED
+}
+
+enum EvidenceType {
+  SCREENSHOT
+  VIDEO
+  CONSOLE_LOG
+  ATTACHMENT
+}
+
+model User {
+  id            String        @id @default(uuid())
+  name          String
+  email         String        @unique
+  passwordHash  String        @map("password_hash")
+  role          UserRole      @default(TESTER)
+  accountStatus AccountStatus @default(ACTIVE) @map("account_status")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  createdProjects  Project[]       @relation("ProjectCreator")
+  projectMembers   ProjectMember[]
+  submittedBugs    BugReport[]     @relation("BugTester")
+  assignedBugs     BugReport[]     @relation("BugDeveloper")
+  comments         Comment[]
+  statusChanges    StatusHistory[]
+  notifications    Notification[]
+
+  @@map("users")
+}
+
+model Project {
+  id                 String        @id @default(uuid())
+  name               String
+  description        String
+  applicationName    String        @map("application_name")
+  applicationVersion String        @map("application_version")
+  sdkKey             String        @unique @default(uuid()) @map("sdk_key")
+  status             ProjectStatus @default(ACTIVE)
+  createdById        String        @map("created_by")
+  createdAt          DateTime      @default(now()) @map("created_at")
+  updatedAt          DateTime      @updatedAt @map("updated_at")
+
+  createdBy  User            @relation("ProjectCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  members    ProjectMember[]
+  bugReports BugReport[]
+
+  @@index([createdById])
+  @@index([status])
+  @@map("projects")
+}
+
+model ProjectMember {
+  id        String   @id @default(uuid())
+  projectId String   @map("project_id")
+  userId    String   @map("user_id")
+  joinedAt  DateTime @default(now()) @map("joined_at")
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([projectId])
+  @@index([userId])
+  @@map("project_members")
+}
+
+model BugReport {
+  id               String      @id @default(uuid())
+  bugCode          String      @unique @map("bug_code")
+  projectId        String      @map("project_id")
+  testerId         String      @map("tester_id")
+  developerId      String?     @map("developer_id")
+  title            String
+  description      String
+  stepsToReproduce String      @map("steps_to_reproduce")
+  expectedResult   String      @map("expected_result")
+  actualResult     String      @map("actual_result")
+  severity         BugSeverity
+  status           BugStatus   @default(SUBMITTED)
+  createdAt        DateTime    @default(now()) @map("created_at")
+  updatedAt        DateTime    @updatedAt @map("updated_at")
+
+  project       Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tester        User            @relation("BugTester", fields: [testerId], references: [id], onDelete: Restrict)
+  developer     User?           @relation("BugDeveloper", fields: [developerId], references: [id], onDelete: SetNull)
+  evidences     Evidence[]
+  environment   Environment?
+  comments      Comment[]
+  statusHistory StatusHistory[]
+  notifications Notification[]
+
+  @@index([projectId])
+  @@index([testerId])
+  @@index([developerId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("bug_reports")
+}
+
+model Evidence {
+  id          String       @id @default(uuid())
+  bugReportId String       @map("bug_report_id")
+  type        EvidenceType
+  fileUrl     String       @map("file_url")
+  fileName    String       @map("file_name")
+  mimeType    String       @map("mime_type")
+  fileSize    Int          @map("file_size")
+  createdAt   DateTime     @default(now()) @map("created_at")
+
+  bugReport BugReport @relation(fields: [bugReportId], references: [id], onDelete: Cascade)
+
+  @@index([bugReportId])
+  @@map("evidences")
+}
+
+model Environment {
+  id                 String   @id @default(uuid())
+  bugReportId        String   @unique @map("bug_report_id")
+  browser            String
+  operatingSystem    String   @map("operating_system")
+  deviceType         String   @map("device_type")
+  screenResolution   String   @map("screen_resolution")
+  pageUrl            String   @map("page_url")
+  applicationVersion String   @map("application_version")
+  capturedAt         DateTime @default(now()) @map("captured_at")
+
+  bugReport BugReport @relation(fields: [bugReportId], references: [id], onDelete: Cascade)
+
+  @@map("environments")
+}
+
+model Comment {
+  id          String   @id @default(uuid())
+  bugReportId String   @map("bug_report_id")
+  userId      String   @map("user_id")
+  content     String
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  bugReport BugReport @relation(fields: [bugReportId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([bugReportId])
+  @@map("comments")
+}
+
+model StatusHistory {
+  id          String     @id @default(uuid())
+  bugReportId String     @map("bug_report_id")
+  changedById String     @map("changed_by")
+  oldStatus   BugStatus? @map("old_status")
+  newStatus   BugStatus  @map("new_status")
+  changedAt   DateTime   @default(now()) @map("changed_at")
+
+  bugReport BugReport @relation(fields: [bugReportId], references: [id], onDelete: Cascade)
+  changedBy User      @relation(fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([bugReportId])
+  @@map("status_histories")
+}
+
+model Notification {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  bugReportId String?  @map("bug_report_id")
+  message     String
+  isRead      Boolean  @default(false) @map("is_read")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bugReport BugReport? @relation(fields: [bugReportId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@map("notifications")
+}
