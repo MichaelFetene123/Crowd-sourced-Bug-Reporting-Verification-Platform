@@ -19,7 +19,8 @@ const AUTH_ROUTES = ["/login", "/register"];
 
 export const proxy = auth((req) => {
   const { pathname } = req.nextUrl;
-  const isAuthenticated = Boolean(req.auth?.user);
+  const user = req.auth?.user;
+  const isAuthenticated = Boolean(user);
 
   const isProtected = PROTECTED_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
@@ -29,6 +30,29 @@ export const proxy = auth((req) => {
     const loginUrl = new URL("/login", req.nextUrl.origin);
     loginUrl.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(loginUrl);
+  }
+
+  if (isAuthenticated && user) {
+    if (
+      (pathname === "/admin" || pathname.startsWith("/admin/")) &&
+      user.role !== "ADMIN"
+    ) {
+      return NextResponse.redirect(new URL("/dashboard", req.nextUrl.origin));
+    }
+    if (
+      (pathname === "/developer" || pathname.startsWith("/developer/")) &&
+      user.role !== "DEVELOPER" &&
+      user.role !== "ADMIN"
+    ) {
+      return NextResponse.redirect(new URL("/dashboard", req.nextUrl.origin));
+    }
+    if (
+      (pathname === "/tester" || pathname.startsWith("/tester/")) &&
+      user.role !== "TESTER" &&
+      user.role !== "ADMIN"
+    ) {
+      return NextResponse.redirect(new URL("/dashboard", req.nextUrl.origin));
+    }
   }
 
   if (AUTH_ROUTES.includes(pathname) && isAuthenticated) {

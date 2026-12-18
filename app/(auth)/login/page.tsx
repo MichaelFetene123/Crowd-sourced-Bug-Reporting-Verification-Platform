@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { BugIcon } from "lucide-react";
-import { LoginForm } from "@/features/auth/login-form";
+import { LoginForm } from "@/components/features/auth/login-form";
 
 export default function LoginPage() {
   return (
