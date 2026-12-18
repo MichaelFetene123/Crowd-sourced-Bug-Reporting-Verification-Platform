@@ -1,0 +1,37 @@
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { getProjectsAction } from "@/actions/projects";
+import { ProfileSkeleton } from "@/components/skeletons/profile-skeleton";
+import { BugReportForm } from "@/features/bug-reports/bug-report-form";
+import { getActiveSessionUser } from "@/server/permissions/rbac";
+
+async function NewBugReportContent() {
+  const user = await getActiveSessionUser();
+  if (!user) {
+    redirect("/login");
+  }
+  if (user.role !== "TESTER" && user.role !== "ADMIN") {
+    redirect("/bug-reports");
+  }
+
+  const projects = await getProjectsAction();
+  return <BugReportForm initialProjects={projects} />;
+}
+
+export default function NewBugReportPage() {
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Submit Bug Report
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Report a defect for a testing project and attach supporting evidence.
+        </p>
+      </div>
+      <Suspense fallback={<ProfileSkeleton />}>
+        <NewBugReportContent />
+      </Suspense>
+    </div>
+  );
+}
