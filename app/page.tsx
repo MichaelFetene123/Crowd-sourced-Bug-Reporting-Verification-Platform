@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BugIcon, ShieldCheckIcon, VideoIcon, TerminalIcon } from "lucide-react";
@@ -10,14 +11,20 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-export default async function HomePage() {
+async function AuthRedirectIfSignedIn() {
   const user = await getActiveSessionUser();
   if (user) {
     redirect("/dashboard");
   }
+  return null;
+}
 
+export default function HomePage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center gap-10 px-4 py-16">
+      <Suspense fallback={null}>
+        <AuthRedirectIfSignedIn />
+      </Suspense>
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-2 text-primary">
           <BugIcon className="size-6" />
