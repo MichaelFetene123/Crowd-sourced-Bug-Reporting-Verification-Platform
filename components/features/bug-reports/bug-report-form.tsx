@@ -614,6 +614,7 @@ export function BugReportForm({
                   type="button"
                   variant="ghost"
                   size="icon"
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                   onClick={() => removeFile(idx)}
                   aria-label={`Remove ${file.name}`}
                 >
