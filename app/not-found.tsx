@@ -15,11 +15,13 @@ export default function NotFoundPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-muted/30 px-4 py-12">
       <Card className="w-full max-w-md text-center">
-        <CardHeader className="items-center gap-3">
-          <div className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <CardHeader className="justify-items-center gap-3 text-center">
+          <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
             <BugIcon className="size-6" />
           </div>
-          <Badge variant="secondary">404</Badge>
+          <Badge variant="secondary" className="mx-auto">
+            404
+          </Badge>
           <CardTitle className="text-2xl">Page not found</CardTitle>
           <CardDescription>
             The page you are looking for does not exist or may have been moved.
