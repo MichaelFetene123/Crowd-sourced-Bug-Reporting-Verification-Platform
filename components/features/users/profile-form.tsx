@@ -38,6 +38,7 @@ export function ProfileForm({
   const updateMutation = useUpdateProfileMutation(userId);
 
   const [name, setName] = useState(initialProfile?.name ?? "");
+  const [email, setEmail] = useState(initialProfile?.email ?? "");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
 
@@ -49,10 +50,13 @@ export function ProfileForm({
     return null;
   }
 
+  const isAdmin = profile.role === "ADMIN";
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const result = await updateMutation.mutateAsync({
       name,
+      ...(isAdmin ? { email } : {}),
       currentPassword: currentPassword || undefined,
       newPassword: newPassword || undefined,
     });
@@ -79,9 +83,18 @@ export function ProfileForm({
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="profile-email">Email</FieldLabel>
-              <Input id="profile-email" value={profile.email} disabled />
+              <Input
+                id="profile-email"
+                type="email"
+                value={isAdmin ? email : profile.email}
+                onChange={(e) => setEmail(e.target.value)}
+                required={isAdmin}
+                disabled={!isAdmin || updateMutation.isPending}
+              />
               <FieldDescription>
-                Email addresses are managed by your administrator.
+                {isAdmin
+                  ? "As an administrator, you can update your account email or manage all user emails from Users."
+                  : "Email addresses are managed by your administrator."}
               </FieldDescription>
             </Field>
             <Field>

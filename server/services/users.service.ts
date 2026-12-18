@@ -58,11 +58,29 @@ export async function updateUserProfile(
 ) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, passwordHash: true },
+    select: { id: true, email: true, role: true, passwordHash: true },
   });
 
   if (!user) {
     return { ok: false as const, error: "User not found." };
+  }
+
+  let nextEmail: string | undefined;
+  if (input.email && user.role === "ADMIN") {
+    const normalized = input.email.toLowerCase();
+    if (normalized !== user.email) {
+      const conflict = await prisma.user.findUnique({
+        where: { email: normalized },
+        select: { id: true },
+      });
+      if (conflict) {
+        return {
+          ok: false as const,
+          error: "A user with this email already exists.",
+        };
+      }
+      nextEmail = normalized;
+    }
   }
 
   let nextPasswordHash: string | undefined;
@@ -81,6 +99,7 @@ export async function updateUserProfile(
     where: { id: userId },
     data: {
       name: input.name,
+      ...(nextEmail ? { email: nextEmail } : {}),
       ...(nextPasswordHash ? { passwordHash: nextPasswordHash } : {}),
     },
     select: {
@@ -152,17 +171,32 @@ export async function adminUpdateUser(
 
   const existing = await prisma.user.findUnique({
     where: { id: input.userId },
-    select: { id: true },
+    select: { id: true, email: true },
   });
 
   if (!existing) {
     return { ok: false as const, error: "User not found." };
   }
 
+  const normalizedEmail = input.email.toLowerCase();
+  if (normalizedEmail !== existing.email) {
+    const conflict = await prisma.user.findUnique({
+      where: { email: normalizedEmail },
+      select: { id: true },
+    });
+    if (conflict) {
+      return {
+        ok: false as const,
+        error: "A user with this email already exists.",
+      };
+    }
+  }
+
   const user = await prisma.user.update({
     where: { id: input.userId },
     data: {
       name: input.name,
+      email: normalizedEmail,
       role: input.role,
       accountStatus: input.accountStatus,
     },

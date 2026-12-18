@@ -29,6 +29,7 @@ export async function getMyProfileAction() {
 
 export async function updateProfileAction(input: {
   name: string;
+  email?: string;
   currentPassword?: string;
   newPassword?: string;
 }): Promise<ActionResult> {
@@ -80,6 +81,7 @@ export async function adminCreateUserAction(input: {
 export async function adminUpdateUserAction(input: {
   userId: string;
   name: string;
+  email: string;
   role: "ADMIN" | "TESTER" | "DEVELOPER";
   accountStatus: "ACTIVE" | "DEACTIVATED";
 }): Promise<ActionResult> {

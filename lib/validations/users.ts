@@ -10,6 +10,11 @@ export const updateProfileSchema = z
       .trim()
       .min(2, "Name must be at least 2 characters.")
       .max(80, "Name must be at most 80 characters."),
+    email: z
+      .string()
+      .trim()
+      .email("Please enter a valid email address.")
+      .optional(),
     currentPassword: z.string().optional(),
     newPassword: z.string().optional(),
   })
@@ -59,6 +64,7 @@ export const adminUpdateUserSchema = z.object({
     .trim()
     .min(2, "Name must be at least 2 characters.")
     .max(80, "Name must be at most 80 characters."),
+  email: z.string().trim().email("Please enter a valid email address."),
   role: userRoleSchema,
   accountStatus: accountStatusSchema,
 });

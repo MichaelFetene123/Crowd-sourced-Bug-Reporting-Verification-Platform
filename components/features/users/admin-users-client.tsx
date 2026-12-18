@@ -59,12 +59,14 @@ export function AdminUsersClient({
 
   const [editingUser, setEditingUser] = useState<UserListItem | null>(null);
   const [editName, setEditName] = useState("");
+  const [editEmail, setEditEmail] = useState("");
   const [editRole, setEditRole] = useState<UserRole>("TESTER");
   const [editStatus, setEditStatus] = useState<AccountStatus>("ACTIVE");
 
   function openEditDialog(user: UserListItem) {
     setEditingUser(user);
     setEditName(user.name);
+    setEditEmail(user.email);
     setEditRole(user.role);
     setEditStatus(user.accountStatus);
   }
@@ -92,6 +94,7 @@ export function AdminUsersClient({
     const result = await updateMutation.mutateAsync({
       userId: editingUser.id,
       name: editName,
+      email: editEmail,
       role: editRole,
       accountStatus: editStatus,
     });
@@ -262,6 +265,17 @@ export function AdminUsersClient({
                   id="edit-user-name"
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
+                  required
+                  disabled={updateMutation.isPending}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="edit-user-email">Email</FieldLabel>
+                <Input
+                  id="edit-user-email"
+                  type="email"
+                  value={editEmail}
+                  onChange={(e) => setEditEmail(e.target.value)}
                   required
                   disabled={updateMutation.isPending}
                 />
