@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   adminCreateUserAction,
+  adminDeleteUserAction,
   adminUpdateUserAction,
   getMyProfileAction,
   getUsersAction,
@@ -84,6 +85,26 @@ export function useAdminUpdateUserMutation() {
     },
     onError: () => {
       toast.error("Failed to update user.");
+    },
+  });
+}
+
+export function useAdminDeleteUserMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: adminDeleteUserAction,
+    onSuccess: (result) => {
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success("User deleted.");
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projects });
+    },
+    onError: () => {
+      toast.error("Failed to delete user.");
     },
   });
 }

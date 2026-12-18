@@ -211,3 +211,48 @@ export async function adminUpdateUser(
 
   return { ok: true as const, user };
 }
+
+export async function adminDeleteUser(actingAdminId: string, userId: string) {
+  if (userId === actingAdminId) {
+    return {
+      ok: false as const,
+      error: "You cannot delete your own account.",
+    };
+  }
+
+  const existing = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      _count: {
+        select: {
+          createdProjects: true,
+          submittedBugs: true,
+          statusChanges: true,
+        },
+      },
+    },
+  });
+
+  if (!existing) {
+    return { ok: false as const, error: "User not found." };
+  }
+
+  if (
+    existing._count.createdProjects > 0 ||
+    existing._count.submittedBugs > 0 ||
+    existing._count.statusChanges > 0
+  ) {
+    return {
+      ok: false as const,
+      error:
+        "Cannot delete a user with existing projects, bug reports, or status history. Deactivate the account instead.",
+    };
+  }
+
+  await prisma.user.delete({
+    where: { id: userId },
+  });
+
+  return { ok: true as const };
+}

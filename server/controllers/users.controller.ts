@@ -4,12 +4,14 @@ import { updateTag } from "next/cache";
 import { CACHE_TAGS } from "@/components/cache-keys";
 import {
   adminCreateUserSchema,
+  adminDeleteUserSchema,
   adminUpdateUserSchema,
   updateProfileSchema,
 } from "@/lib/validations/users";
 import { requireAuth, requireRole } from "@/server/permissions/rbac";
 import {
   adminCreateUser,
+  adminDeleteUser,
   adminUpdateUser,
   getUserProfileCached,
   listUsersCached,
@@ -102,5 +104,25 @@ export async function adminUpdateUserAction(input: {
 
   updateTag(CACHE_TAGS.users);
   updateTag(CACHE_TAGS.user(input.userId));
+  return { ok: true };
+}
+
+export async function adminDeleteUserAction(input: {
+  userId: string;
+}): Promise<ActionResult> {
+  const admin = await requireRole(["ADMIN"]);
+  const parsed = adminDeleteUserSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: "Invalid user ID." };
+  }
+
+  const result = await adminDeleteUser(admin.id, parsed.data.userId);
+  if (!result.ok) {
+    return result;
+  }
+
+  updateTag(CACHE_TAGS.users);
+  updateTag(CACHE_TAGS.user(parsed.data.userId));
+  updateTag(CACHE_TAGS.projects);
   return { ok: true };
 }

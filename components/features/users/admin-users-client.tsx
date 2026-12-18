@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2Icon, PencilIcon, PlusIcon, ShieldAlertIcon } from "lucide-react";
+import {
+  Loader2Icon,
+  PencilIcon,
+  PlusIcon,
+  ShieldAlertIcon,
+  Trash2Icon,
+} from "lucide-react";
 import { UsersSkeleton } from "@/components/skeletons/users-skeleton";
 import {
   AlertDialog,
@@ -44,6 +50,7 @@ import {
 } from "@/components/ui/table";
 import {
   useAdminCreateUserMutation,
+  useAdminDeleteUserMutation,
   useAdminUpdateUserMutation,
   useUsersQuery,
   type UserListItem,
@@ -60,6 +67,7 @@ export function AdminUsersClient({
   const { data: users = [], isLoading } = useUsersQuery(initialUsers);
   const createMutation = useAdminCreateUserMutation();
   const updateMutation = useAdminUpdateUserMutation();
+  const deleteMutation = useAdminDeleteUserMutation();
 
   const [createOpen, setCreateOpen] = useState(false);
   const [createName, setCreateName] = useState("");
@@ -75,6 +83,7 @@ export function AdminUsersClient({
   const [confirmAdminAction, setConfirmAdminAction] = useState<
     "create" | "edit" | null
   >(null);
+  const [deletingUser, setDeletingUser] = useState<UserListItem | null>(null);
 
   function openEditDialog(user: UserListItem) {
     setEditingUser(user);
@@ -265,14 +274,26 @@ export function AdminUsersClient({
                 </TableCell>
                 <TableCell>{user._count.projectMembers}</TableCell>
                 <TableCell className="text-right">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => openEditDialog(user)}
-                  >
-                    <PencilIcon data-icon="inline-start" />
-                    Edit
-                  </Button>
+                  <div className="flex justify-end gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => openEditDialog(user)}
+                    >
+                      <PencilIcon data-icon="inline-start" />
+                      Edit
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      disabled={user.id === currentAdminId}
+                      onClick={() => setDeletingUser(user)}
+                    >
+                      <Trash2Icon data-icon="inline-start" />
+                      Delete
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
@@ -419,6 +440,52 @@ export function AdminUsersClient({
                 />
               )}
               Confirm &amp; Grant Admin
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={Boolean(deletingUser)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingUser(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete user account?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You are about to permanently delete{" "}
+              <span className="font-medium text-foreground">
+                {deletingUser?.name}
+              </span>{" "}
+              ({deletingUser?.email}). This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteMutation.isPending}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={deleteMutation.isPending}
+              onClick={async () => {
+                if (!deletingUser) return;
+                const result = await deleteMutation.mutateAsync({
+                  userId: deletingUser.id,
+                });
+                if (result.ok) {
+                  setDeletingUser(null);
+                }
+              }}
+            >
+              {deleteMutation.isPending && (
+                <Loader2Icon
+                  className="animate-spin"
+                  data-icon="inline-start"
+                />
+              )}
+              Delete user
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

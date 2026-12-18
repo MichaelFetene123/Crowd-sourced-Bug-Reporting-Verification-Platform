@@ -69,6 +69,11 @@ export const adminUpdateUserSchema = z.object({
   accountStatus: accountStatusSchema,
 });
 
+export const adminDeleteUserSchema = z.object({
+  userId: z.string().uuid("Invalid user ID."),
+});
+
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type AdminCreateUserInput = z.infer<typeof adminCreateUserSchema>;
 export type AdminUpdateUserInput = z.infer<typeof adminUpdateUserSchema>;
+export type AdminDeleteUserInput = z.infer<typeof adminDeleteUserSchema>;
