@@ -5,6 +5,8 @@ import { DashboardClient } from "@/components/features/dashboard/dashboard-clien
 import { getDashboardSummaryAction } from "@/server/controllers/dashboard.controller";
 import { getActiveSessionUser } from "@/server/permissions/rbac";
 
+export const instant = false;
+
 async function DashboardContent() {
   const user = await getActiveSessionUser();
   if (!user) {

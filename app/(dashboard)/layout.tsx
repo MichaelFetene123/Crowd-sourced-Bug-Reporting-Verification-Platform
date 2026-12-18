@@ -5,6 +5,8 @@ import { AppShellSkeleton } from "@/components/skeletons/app-shell-skeleton";
 import { DashboardSkeleton } from "@/components/skeletons/dashboard-skeleton";
 import { getActiveSessionUser } from "@/server/permissions/rbac";
 
+export const instant = false;
+
 async function AuthenticatedShell({
   children,
 }: {
