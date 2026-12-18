@@ -60,6 +60,19 @@ const SERVER_ENV_SNAPSHOT: EnvironmentInput = {
 
 const emptySubscribe = () => () => {};
 
+let cachedClientEnv: EnvironmentInput | null = null;
+
+function getClientEnvSnapshot(): EnvironmentInput {
+  if (!cachedClientEnv) {
+    cachedClientEnv = collectBrowserEnvironment("1.0.0");
+  }
+  return cachedClientEnv;
+}
+
+function getServerEnvSnapshot(): EnvironmentInput {
+  return SERVER_ENV_SNAPSHOT;
+}
+
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -92,8 +105,8 @@ export function BugReportForm({
   const [consoleLogs, setConsoleLogs] = useState("");
   const detectedEnv = useSyncExternalStore(
     emptySubscribe,
-    () => collectBrowserEnvironment(defaultProject?.applicationVersion ?? "1.0.0"),
-    () => SERVER_ENV_SNAPSHOT
+    getClientEnvSnapshot,
+    getServerEnvSnapshot
   );
   const [pageUrlOverride, setPageUrlOverride] = useState<string | null>(null);
   const [appVersionOverride, setAppVersionOverride] = useState<string | null>(
