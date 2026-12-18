@@ -14,8 +14,11 @@ export const QUERY_KEYS = {
   users: ["users"] as const,
   profile: (id: string) => ["profile", id] as const,
   projects: ["projects"] as const,
+  joinableProjects: ["projects", "joinable"] as const,
   project: (id: string) => ["projects", id] as const,
   projectMembers: (projectId: string) => ["projects", projectId, "members"] as const,
+  eligibleUsers: (projectId: string) =>
+    ["projects", projectId, "eligible-users"] as const,
   bugReports: ["bug-reports"] as const,
   bugReport: (id: string) => ["bug-reports", id] as const,
   notifications: ["notifications"] as const,
