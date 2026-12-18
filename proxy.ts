@@ -55,7 +55,7 @@ export const proxy = auth((req) => {
     }
   }
 
-  if (AUTH_ROUTES.includes(pathname) && isAuthenticated) {
+  if ((AUTH_ROUTES.includes(pathname) || pathname === "/") && isAuthenticated) {
     return NextResponse.redirect(new URL("/dashboard", req.nextUrl.origin));
   }
 

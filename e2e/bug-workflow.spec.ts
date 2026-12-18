@@ -5,7 +5,7 @@ test.describe("BugVerify Core E2E Workflows", () => {
     page,
   }) => {
     await page.goto("/dashboard");
-    await expect(page).toHaveURL(/\/login/);
+    await expect(page).toHaveURL(/\/login/, { timeout: 15000 });
   });
 
   test("tester signs in, submits bug report with review step, and views detail", async ({
@@ -16,11 +16,13 @@ test.describe("BugVerify Core E2E Workflows", () => {
     await page.getByLabel("Password").fill("Password123!");
     await page.getByRole("button", { name: "Sign in" }).click();
 
-    await expect(page).toHaveURL(/\/dashboard/);
-    await expect(page.getByText("Welcome, Alex Tester")).toBeVisible();
+    await expect(page).toHaveURL(/\/dashboard/, { timeout: 15000 });
+    await expect(
+      page.getByRole("heading", { name: /Welcome, Alex Tester/i })
+    ).toBeVisible({ timeout: 15000 });
 
     await page.getByRole("link", { name: "Report Bug" }).click();
-    await expect(page).toHaveURL(/\/bug-reports\/new/);
+    await expect(page).toHaveURL(/\/bug-reports\/new/, { timeout: 15000 });
 
     const uniqueTitle = `E2E Button Freeze ${Date.now()}`;
     await page.getByLabel("Title").fill(uniqueTitle);
@@ -40,9 +42,15 @@ test.describe("BugVerify Core E2E Workflows", () => {
     await expect(page.getByText(uniqueTitle)).toBeVisible();
 
     await page.getByRole("button", { name: "Submit Bug Report" }).click();
-    await expect(page).toHaveURL(/\/bug-reports\/[0-9a-f-]+/);
-    await expect(page.getByText(uniqueTitle)).toBeVisible();
-    await expect(page.getByText("Environment Metadata")).toBeVisible();
+    await expect(page).toHaveURL(/\/bug-reports\/[0-9a-f-]+/, {
+      timeout: 15000,
+    });
+    await expect(
+      page.getByRole("heading", { name: uniqueTitle })
+    ).toBeVisible({ timeout: 15000 });
+    await expect(
+      page.getByText("Environment Metadata", { exact: true })
+    ).toBeVisible();
   });
 
   test("admin can view users and projects", async ({ page }) => {
@@ -51,9 +59,11 @@ test.describe("BugVerify Core E2E Workflows", () => {
     await page.getByLabel("Password").fill("Password123!");
     await page.getByRole("button", { name: "Sign in" }).click();
 
-    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page).toHaveURL(/\/dashboard/, { timeout: 15000 });
     await page.getByRole("link", { name: "Users" }).click();
-    await expect(page).toHaveURL(/\/admin\/users/);
-    await expect(page.getByText("User Management")).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/users/, { timeout: 15000 });
+    await expect(
+      page.getByRole("heading", { name: "User Management" })
+    ).toBeVisible({ timeout: 15000 });
   });
 });

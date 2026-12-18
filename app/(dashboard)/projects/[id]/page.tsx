@@ -1,40 +1,42 @@
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { getProjectByIdAction } from "@/server/controllers/projects.controller";
 import { ProjectDetailSkeleton } from "@/components/skeletons/project-detail-skeleton";
 import { ProjectDetailClient } from "@/components/features/projects/project-detail-client";
+import { getProjectByIdAction } from "@/server/controllers/projects.controller";
 import { getActiveSessionUser } from "@/server/permissions/rbac";
 
-async function ProjectDetailContent({ projectId }: { projectId: string }) {
-  const user = await getActiveSessionUser();
+async function ProjectDetailContent({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const [{ id }, user] = await Promise.all([params, getActiveSessionUser()]);
   if (!user) {
     redirect("/login");
   }
 
-  const project = await getProjectByIdAction(projectId);
+  const project = await getProjectByIdAction(id);
   if (!project) {
     notFound();
   }
 
   return (
     <ProjectDetailClient
-      projectId={projectId}
+      projectId={id}
       role={user.role}
       initialProject={project}
     />
   );
 }
 
-export default async function ProjectDetailPage({
+export default function ProjectDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
-
   return (
     <Suspense fallback={<ProjectDetailSkeleton />}>
-      <ProjectDetailContent projectId={id} />
+      <ProjectDetailContent params={params} />
     </Suspense>
   );
 }

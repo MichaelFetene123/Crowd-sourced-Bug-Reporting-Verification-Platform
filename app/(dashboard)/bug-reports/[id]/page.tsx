@@ -1,28 +1,28 @@
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { getBugReportByIdAction } from "@/server/controllers/bug-reports.controller";
 import { BugReportDetailSkeleton } from "@/components/skeletons/bug-report-detail-skeleton";
 import { BugReportDetailClient } from "@/components/features/bug-reports/bug-report-detail-client";
+import { getBugReportByIdAction } from "@/server/controllers/bug-reports.controller";
 import { getActiveSessionUser } from "@/server/permissions/rbac";
 
 async function BugReportDetailContent({
-  bugReportId,
+  params,
 }: {
-  bugReportId: string;
+  params: Promise<{ id: string }>;
 }) {
-  const user = await getActiveSessionUser();
+  const [{ id }, user] = await Promise.all([params, getActiveSessionUser()]);
   if (!user) {
     redirect("/login");
   }
 
-  const report = await getBugReportByIdAction(bugReportId);
+  const report = await getBugReportByIdAction(id);
   if (!report) {
     notFound();
   }
 
   return (
     <BugReportDetailClient
-      bugReportId={bugReportId}
+      bugReportId={id}
       initialReport={report}
       userId={user.id}
       role={user.role}
@@ -30,16 +30,14 @@ async function BugReportDetailContent({
   );
 }
 
-export default async function BugReportDetailPage({
+export default function BugReportDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
-
   return (
     <Suspense fallback={<BugReportDetailSkeleton />}>
-      <BugReportDetailContent bugReportId={id} />
+      <BugReportDetailContent params={params} />
     </Suspense>
   );
 }
