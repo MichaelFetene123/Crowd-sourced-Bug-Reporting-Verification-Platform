@@ -93,7 +93,10 @@ export function NotificationsClient({
                       <span className="text-sm font-medium">{item.message}</span>
                     )}
                   </div>
-                  <span className="text-xs text-muted-foreground">
+                  <span
+                    className="text-xs text-muted-foreground"
+                    suppressHydrationWarning
+                  >
                     {new Date(item.createdAt).toLocaleString()}
                   </span>
                 </div>

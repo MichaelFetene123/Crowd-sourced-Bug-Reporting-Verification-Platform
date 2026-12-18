@@ -55,7 +55,10 @@ export function BugStatusHistoryCard({
                     by {entry.changedBy.name} ({entry.changedBy.role})
                   </span>
                 </div>
-                <span className="text-xs text-muted-foreground">
+                <span
+                  className="text-xs text-muted-foreground"
+                  suppressHydrationWarning
+                >
                   {new Date(entry.changedAt).toLocaleString()}
                 </span>
               </div>

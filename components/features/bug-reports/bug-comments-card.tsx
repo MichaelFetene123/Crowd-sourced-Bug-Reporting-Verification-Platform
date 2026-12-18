@@ -69,7 +69,10 @@ export function BugCommentsCard({
                     </span>
                     <Badge variant="secondary">{comment.user.role}</Badge>
                   </div>
-                  <span className="text-xs text-muted-foreground">
+                  <span
+                    className="text-xs text-muted-foreground"
+                    suppressHydrationWarning
+                  >
                     {new Date(comment.createdAt).toLocaleString()}
                   </span>
                 </div>
