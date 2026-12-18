@@ -39,6 +39,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { ProjectMembersCard } from "@/features/projects/project-members-card";
 import {
   useProjectQuery,
   useUpdateProjectMutation,
@@ -278,6 +279,8 @@ export function ProjectDetailClient({
           </Button>
         </CardContent>
       </Card>
+
+      <ProjectMembersCard projectId={project.id} role={role} />
     </div>
   );
 }

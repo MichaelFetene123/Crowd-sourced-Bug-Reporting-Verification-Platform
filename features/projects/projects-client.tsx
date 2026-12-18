@@ -9,6 +9,7 @@ import {
   Loader2Icon,
   PlusIcon,
   RotateCcwIcon,
+  UserPlusIcon,
 } from "lucide-react";
 import { CardGridSkeleton } from "@/components/skeletons/card-grid-skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -32,7 +33,12 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  useJoinableProjectsQuery,
+  useJoinProjectMutation,
+} from "@/hooks/use-members";
 import {
   useCreateProjectMutation,
   useProjectsQuery,
@@ -49,8 +55,12 @@ export function ProjectsClient({
   initialProjects: ProjectListItem[];
 }) {
   const { data: projects = [], isLoading } = useProjectsQuery(initialProjects);
+  const { data: joinableProjects = [], isLoading: loadingJoinable } =
+    useJoinableProjectsQuery(role === "TESTER");
+
   const createMutation = useCreateProjectMutation();
   const statusMutation = useSetProjectStatusMutation();
+  const joinMutation = useJoinProjectMutation();
 
   const [createOpen, setCreateOpen] = useState(false);
   const [name, setName] = useState("");
@@ -79,11 +89,96 @@ export function ProjectsClient({
     return <CardGridSkeleton count={6} />;
   }
 
+  const myProjectsGrid =
+    projects.length === 0 ? (
+      <Card>
+        <CardHeader>
+          <FolderKanbanIcon className="mb-2 size-6 text-muted-foreground" />
+          <CardTitle className="text-base">No projects yet</CardTitle>
+          <CardDescription>
+            {role === "ADMIN"
+              ? "Create your first testing project to invite testers and developers."
+              : role === "TESTER"
+                ? "Join an available active project from the Discover tab or ask an administrator to add you."
+                : "You have not been added to any testing projects yet."}
+          </CardDescription>
+        </CardHeader>
+      </Card>
+    ) : (
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {projects.map((project) => (
+          <Card key={project.id} className="flex flex-col justify-between">
+            <CardHeader>
+              <div className="flex items-start justify-between gap-2">
+                <CardTitle className="text-base">{project.name}</CardTitle>
+                <Badge
+                  variant={
+                    project.status === "ACTIVE" ? "default" : "secondary"
+                  }
+                >
+                  {project.status}
+                </Badge>
+              </div>
+              <CardDescription>
+                {project.applicationName} · v{project.applicationVersion}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="line-clamp-3 text-sm text-muted-foreground">
+                {project.description}
+              </p>
+              <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
+                <span>{project._count.members} members</span>
+                <span>{project._count.bugReports} bug reports</span>
+              </div>
+            </CardContent>
+            <CardFooter className="flex items-center justify-between gap-2">
+              {role === "ADMIN" ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={statusMutation.isPending}
+                  onClick={() =>
+                    statusMutation.mutate({
+                      projectId: project.id,
+                      status:
+                        project.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE",
+                    })
+                  }
+                >
+                  {project.status === "ACTIVE" ? (
+                    <>
+                      <ArchiveIcon data-icon="inline-start" />
+                      Archive
+                    </>
+                  ) : (
+                    <>
+                      <RotateCcwIcon data-icon="inline-start" />
+                      Restore
+                    </>
+                  )}
+                </Button>
+              ) : (
+                <div />
+              )}
+              <Button asChild size="sm" variant="outline">
+                <Link href={`/projects/${project.id}`}>
+                  Open
+                  <ArrowRightIcon data-icon="inline-end" />
+                </Link>
+              </Button>
+            </CardFooter>
+          </Card>
+        ))}
+      </div>
+    );
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="text-sm text-muted-foreground">
-          {projects.length} project{projects.length === 1 ? "" : "s"} available
+          {projects.length} project{projects.length === 1 ? "" : "s"} in your
+          workspace
         </p>
 
         {role === "ADMIN" && (
@@ -171,85 +266,89 @@ export function ProjectsClient({
         )}
       </div>
 
-      {projects.length === 0 ? (
-        <Card>
-          <CardHeader>
-            <FolderKanbanIcon className="mb-2 size-6 text-muted-foreground" />
-            <CardTitle className="text-base">No projects yet</CardTitle>
-            <CardDescription>
-              {role === "ADMIN"
-                ? "Create your first testing project to invite testers and developers."
-                : "You have not been added to any testing projects yet."}
-            </CardDescription>
-          </CardHeader>
-        </Card>
+      {role === "TESTER" ? (
+        <Tabs defaultValue="my-projects">
+          <TabsList>
+            <TabsTrigger value="my-projects">
+              My Projects ({projects.length})
+            </TabsTrigger>
+            <TabsTrigger value="discover">
+              Discover &amp; Join ({joinableProjects.length})
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="my-projects" className="pt-4">
+            {myProjectsGrid}
+          </TabsContent>
+          <TabsContent value="discover" className="pt-4">
+            {loadingJoinable ? (
+              <CardGridSkeleton count={3} />
+            ) : joinableProjects.length === 0 ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">
+                    No new projects to join
+                  </CardTitle>
+                  <CardDescription>
+                    You are already a member of all active testing projects.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {joinableProjects.map((project) => (
+                  <Card
+                    key={project.id}
+                    className="flex flex-col justify-between"
+                  >
+                    <CardHeader>
+                      <div className="flex items-start justify-between gap-2">
+                        <CardTitle className="text-base">
+                          {project.name}
+                        </CardTitle>
+                        <Badge>{project.status}</Badge>
+                      </div>
+                      <CardDescription>
+                        {project.applicationName} · v
+                        {project.applicationVersion}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="line-clamp-3 text-sm text-muted-foreground">
+                        {project.description}
+                      </p>
+                      <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
+                        <span>{project._count.members} members</span>
+                        <span>{project._count.bugReports} bug reports</span>
+                      </div>
+                    </CardContent>
+                    <CardFooter>
+                      <Button
+                        size="sm"
+                        className="w-full"
+                        disabled={joinMutation.isPending}
+                        onClick={() =>
+                          joinMutation.mutate({ projectId: project.id })
+                        }
+                      >
+                        {joinMutation.isPending ? (
+                          <Loader2Icon
+                            className="animate-spin"
+                            data-icon="inline-start"
+                          />
+                        ) : (
+                          <UserPlusIcon data-icon="inline-start" />
+                        )}
+                        Join project
+                      </Button>
+                    </CardFooter>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {projects.map((project) => (
-            <Card key={project.id} className="flex flex-col justify-between">
-              <CardHeader>
-                <div className="flex items-start justify-between gap-2">
-                  <CardTitle className="text-base">{project.name}</CardTitle>
-                  <Badge
-                    variant={
-                      project.status === "ACTIVE" ? "default" : "secondary"
-                    }
-                  >
-                    {project.status}
-                  </Badge>
-                </div>
-                <CardDescription>
-                  {project.applicationName} · v{project.applicationVersion}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="line-clamp-3 text-sm text-muted-foreground">
-                  {project.description}
-                </p>
-                <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
-                  <span>{project._count.members} members</span>
-                  <span>{project._count.bugReports} bug reports</span>
-                </div>
-              </CardContent>
-              <CardFooter className="flex items-center justify-between gap-2">
-                {role === "ADMIN" ? (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={statusMutation.isPending}
-                    onClick={() =>
-                      statusMutation.mutate({
-                        projectId: project.id,
-                        status:
-                          project.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE",
-                      })
-                    }
-                  >
-                    {project.status === "ACTIVE" ? (
-                      <>
-                        <ArchiveIcon data-icon="inline-start" />
-                        Archive
-                      </>
-                    ) : (
-                      <>
-                        <RotateCcwIcon data-icon="inline-start" />
-                        Restore
-                      </>
-                    )}
-                  </Button>
-                ) : (
-                  <div />
-                )}
-                <Button asChild size="sm" variant="outline">
-                  <Link href={`/projects/${project.id}`}>
-                    Open
-                    <ArrowRightIcon data-icon="inline-end" />
-                  </Link>
-                </Button>
-              </CardFooter>
-            </Card>
-          ))}
-        </div>
+        myProjectsGrid
       )}
     </div>
   );
