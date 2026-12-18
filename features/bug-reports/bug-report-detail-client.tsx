@@ -32,18 +32,26 @@ import {
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { BugCommentsCard } from "@/features/bug-reports/bug-comments-card";
+import { BugStatusHistoryCard } from "@/features/bug-reports/bug-status-history-card";
+import { BugVerificationPanel } from "@/features/bug-reports/bug-verification-panel";
 import {
   useBugReportQuery,
   type BugReportDetail,
 } from "@/hooks/use-bug-reports";
 import { useAttachConsoleLogsMutation } from "@/hooks/use-evidence";
+import type { UserRole } from "@/lib/generated/prisma/enums";
 
 export function BugReportDetailClient({
   bugReportId,
   initialReport,
+  userId,
+  role,
 }: {
   bugReportId: string;
   initialReport: NonNullable<BugReportDetail>;
+  userId: string;
+  role: UserRole;
 }) {
   const { data: report, isLoading } = useBugReportQuery(
     bugReportId,
@@ -312,6 +320,20 @@ export function BugReportDetailClient({
           )}
         </CardContent>
       </Card>
+
+      <BugVerificationPanel
+        bugReportId={report.id}
+        projectId={report.projectId}
+        currentStatus={report.status}
+        currentDeveloperId={report.developerId}
+        testerId={report.testerId}
+        userId={userId}
+        role={role}
+      />
+
+      <BugCommentsCard bugReportId={report.id} comments={report.comments} />
+
+      <BugStatusHistoryCard history={report.statusHistory} />
     </div>
   );
 }

@@ -6,7 +6,7 @@ import {
   createBugReportAction,
   getBugReportByIdAction,
   getBugReportsAction,
-} from "@/actions/bug-reports";
+} from "@/server/actions/bug-reports";
 import { QUERY_KEYS } from "@/components/cache-keys";
 import type { BugReportFilterInput } from "@/lib/validations/bug-reports";
 

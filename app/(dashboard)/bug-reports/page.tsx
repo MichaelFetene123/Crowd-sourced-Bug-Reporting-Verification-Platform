@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { getBugReportsAction } from "@/actions/bug-reports";
-import { getProjectsAction } from "@/actions/projects";
+import { getBugReportsAction } from "@/server/actions/bug-reports";
+import { getProjectsAction } from "@/server/actions/projects";
 import { TableSkeleton } from "@/components/skeletons/table-skeleton";
 import { BugReportsClient } from "@/features/bug-reports/bug-reports-client";
 import { getActiveSessionUser } from "@/server/permissions/rbac";

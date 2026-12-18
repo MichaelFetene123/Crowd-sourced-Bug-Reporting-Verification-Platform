@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { getProjectsAction } from "@/actions/projects";
+import { getProjectsAction } from "@/server/actions/projects";
 import { ProfileSkeleton } from "@/components/skeletons/profile-skeleton";
 import { BugReportForm } from "@/features/bug-reports/bug-report-form";
 import { getActiveSessionUser } from "@/server/permissions/rbac";

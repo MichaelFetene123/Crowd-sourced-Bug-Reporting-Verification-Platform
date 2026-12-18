@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { getBugReportByIdAction } from "@/actions/bug-reports";
+import { getBugReportByIdAction } from "@/server/actions/bug-reports";
 import { BugReportDetailSkeleton } from "@/components/skeletons/bug-report-detail-skeleton";
 import { BugReportDetailClient } from "@/features/bug-reports/bug-report-detail-client";
 import { getActiveSessionUser } from "@/server/permissions/rbac";
@@ -21,7 +21,12 @@ async function BugReportDetailContent({
   }
 
   return (
-    <BugReportDetailClient bugReportId={bugReportId} initialReport={report} />
+    <BugReportDetailClient
+      bugReportId={bugReportId}
+      initialReport={report}
+      userId={user.id}
+      role={user.role}
+    />
   );
 }
 

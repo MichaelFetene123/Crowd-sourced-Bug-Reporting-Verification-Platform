@@ -8,7 +8,7 @@ import {
   getProjectsAction,
   setProjectStatusAction,
   updateProjectAction,
-} from "@/actions/projects";
+} from "@/server/actions/projects";
 import { QUERY_KEYS } from "@/components/cache-keys";
 
 export type ProjectListItem = Awaited<

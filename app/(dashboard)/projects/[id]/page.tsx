@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { getProjectByIdAction } from "@/actions/projects";
+import { getProjectByIdAction } from "@/server/actions/projects";
 import { ProjectDetailSkeleton } from "@/components/skeletons/project-detail-skeleton";
 import { ProjectDetailClient } from "@/features/projects/project-detail-client";
 import { getActiveSessionUser } from "@/server/permissions/rbac";
