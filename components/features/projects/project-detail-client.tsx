@@ -125,21 +125,6 @@ export function ProjectDetailClient({
           <p className="max-w-2xl text-sm text-muted-foreground">
             {project.description}
           </p>
-          <div className="flex flex-wrap gap-2 pt-1">
-            <Button asChild size="sm" variant="outline">
-              <Link href={`/bug-reports?projectId=${project.id}`}>
-                View Bug Reports
-              </Link>
-            </Button>
-            {(role === "TESTER" || role === "ADMIN") &&
-              project.status === "ACTIVE" && (
-                <Button asChild size="sm">
-                  <Link href={`/bug-reports/new?projectId=${project.id}`}>
-                    Report Bug
-                  </Link>
-                </Button>
-              )}
-          </div>
         </div>
 
         {role === "ADMIN" && (

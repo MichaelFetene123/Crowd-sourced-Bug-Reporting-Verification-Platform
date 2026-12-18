@@ -12,10 +12,6 @@ export function ProjectDetailSkeleton() {
             <Skeleton className="h-5 w-20 rounded-full" />
           </div>
           <Skeleton className="h-4 w-96 max-w-full" />
-          <div className="flex gap-2 pt-1">
-            <Skeleton className="h-8 w-32" />
-            <Skeleton className="h-8 w-28" />
-          </div>
         </div>
         <Skeleton className="h-9 w-28" />
       </div>
