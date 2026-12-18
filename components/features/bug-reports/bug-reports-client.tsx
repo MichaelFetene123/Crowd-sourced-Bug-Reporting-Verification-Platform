@@ -149,7 +149,7 @@ export function BugReportsClient({
       </div>
 
       {isLoading ? (
-        <TableSkeleton rows={6} columns={6} />
+        <TableSkeleton rows={5} columns={7} />
       ) : reports.length === 0 ? (
         <Card>
           <CardHeader>

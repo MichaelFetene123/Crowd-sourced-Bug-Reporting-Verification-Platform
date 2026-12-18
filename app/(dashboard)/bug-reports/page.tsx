@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { TableSkeleton } from "@/components/skeletons/table-skeleton";
+import { BugReportsSkeleton } from "@/components/skeletons/bug-reports-skeleton";
 import { BugReportsClient } from "@/components/features/bug-reports/bug-reports-client";
 import { getBugReportsAction } from "@/server/controllers/bug-reports.controller";
 import { getProjectsAction } from "@/server/controllers/projects.controller";
@@ -47,7 +47,7 @@ export default function BugReportsPage({
           Review reported defects, attached evidence, and verification status.
         </p>
       </div>
-      <Suspense fallback={<TableSkeleton rows={6} columns={6} />}>
+      <Suspense fallback={<BugReportsSkeleton />}>
         <BugReportsContent searchParams={searchParams} />
       </Suspense>
     </div>
