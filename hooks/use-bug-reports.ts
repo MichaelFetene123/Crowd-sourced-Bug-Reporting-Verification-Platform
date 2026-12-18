@@ -25,6 +25,7 @@ export function useBugReportsQuery(
     queryKey: QUERY_KEYS.bugReports(filters),
     queryFn: () => getBugReportsAction(filters),
     initialData,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -36,6 +37,7 @@ export function useBugReportQuery(
     queryKey: QUERY_KEYS.bugReport(bugReportId),
     queryFn: () => getBugReportByIdAction(bugReportId),
     initialData,
+    refetchOnWindowFocus: true,
   });
 }
 

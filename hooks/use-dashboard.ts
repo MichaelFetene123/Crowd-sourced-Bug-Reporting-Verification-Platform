@@ -13,5 +13,6 @@ export function useDashboardQuery(initialData?: DashboardSummary) {
     queryKey: QUERY_KEYS.dashboard,
     queryFn: () => getDashboardSummaryAction(),
     initialData,
+    refetchOnWindowFocus: true,
   });
 }
