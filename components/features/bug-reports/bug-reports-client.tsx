@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { BugIcon, PlusIcon } from "lucide-react";
+import { BugReportForm } from "@/components/features/bug-reports/bug-report-form";
 import { SeverityBadge, StatusBadge } from "@/components/shared/bug-badges";
 import { TableSkeleton } from "@/components/skeletons/table-skeleton";
 import { Button } from "@/components/ui/button";
@@ -12,6 +14,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
@@ -65,6 +75,8 @@ export function BugReportsClient({
   initialProjects: ProjectListItem[];
   initialProjectId?: string;
 }) {
+  const router = useRouter();
+  const [createOpen, setCreateOpen] = useState(false);
   const [projectId, setProjectId] = useState<string>(initialProjectId || "all");
   const [status, setStatus] = useState<string>("all");
   const [severity, setSeverity] = useState<string>("all");
@@ -139,12 +151,33 @@ export function BugReportsClient({
         </div>
 
         {(role === "TESTER" || role === "ADMIN") && (
-          <Button asChild>
-            <Link href="/bug-reports/new">
-              <PlusIcon data-icon="inline-start" />
-              Report Bug
-            </Link>
-          </Button>
+          <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <PlusIcon data-icon="inline-start" />
+                Add Report
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-h-[90vh] sm:max-w-3xl overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Submit Bug Report</DialogTitle>
+                <DialogDescription>
+                  Provide reproduction steps, capture screen recordings, and
+                  attach supporting evidence.
+                </DialogDescription>
+              </DialogHeader>
+              <BugReportForm
+                initialProjects={projects}
+                initialProjectId={initialProjectId}
+                embedded
+                onCancel={() => setCreateOpen(false)}
+                onSuccess={(id) => {
+                  setCreateOpen(false);
+                  router.push(`/bug-reports/${id}`);
+                }}
+              />
+            </DialogContent>
+          </Dialog>
         )}
       </div>
 

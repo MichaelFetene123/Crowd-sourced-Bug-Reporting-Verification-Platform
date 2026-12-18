@@ -23,8 +23,10 @@ test.describe("BugVerify Core E2E Workflows", () => {
 
     await page.getByRole("link", { name: "Bug Reports" }).click();
     await expect(page).toHaveURL(/\/bug-reports/, { timeout: 15000 });
-    await page.getByRole("link", { name: "Report Bug" }).click();
-    await expect(page).toHaveURL(/\/bug-reports\/new/, { timeout: 15000 });
+    await page.getByRole("button", { name: "Add Report" }).click();
+    await expect(
+      page.getByRole("dialog", { name: "Submit Bug Report" })
+    ).toBeVisible();
 
     const uniqueTitle = `E2E Button Freeze ${Date.now()}`;
     await page.getByLabel("Title").fill(uniqueTitle);
