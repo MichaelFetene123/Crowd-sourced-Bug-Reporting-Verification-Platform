@@ -12,7 +12,7 @@ async function AuthenticatedShell({
 }) {
   const user = await getActiveSessionUser();
   if (!user) {
-    redirect("/login");
+    redirect("/api/auth/session-expired");
   }
 
   return <AppShell user={user}>{children}</AppShell>;

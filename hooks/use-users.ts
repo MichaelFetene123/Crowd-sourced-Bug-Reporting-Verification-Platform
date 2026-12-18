@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -91,6 +92,7 @@ export function useAdminUpdateUserMutation() {
 
 export function useAdminDeleteUserMutation() {
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   return useMutation({
     mutationFn: adminDeleteUserAction,
@@ -102,6 +104,9 @@ export function useAdminDeleteUserMutation() {
       toast.success("User deleted.");
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projects });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
+      queryClient.invalidateQueries({ queryKey: ["bug-reports"] });
+      router.refresh();
     },
     onError: () => {
       toast.error("Failed to delete user.");

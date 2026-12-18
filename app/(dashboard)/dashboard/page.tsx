@@ -8,7 +8,7 @@ import { getActiveSessionUser } from "@/server/permissions/rbac";
 async function DashboardContent() {
   const user = await getActiveSessionUser();
   if (!user) {
-    redirect("/login");
+    redirect("/api/auth/session-expired");
   }
 
   const summary = await getDashboardSummaryAction();
