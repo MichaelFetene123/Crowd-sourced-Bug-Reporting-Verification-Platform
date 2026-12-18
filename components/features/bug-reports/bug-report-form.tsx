@@ -325,7 +325,7 @@ export function BugReportForm({
           attach supporting evidence.
         </CardDescription>
       </CardHeader>
-      <form onSubmit={handleReview}>
+      <form onSubmit={handleReview} className="flex flex-col gap-6">
         <CardContent className="flex flex-col gap-5">
           {validationError && (
             <Alert variant="destructive">

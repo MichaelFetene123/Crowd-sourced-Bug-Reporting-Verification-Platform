@@ -74,7 +74,7 @@ export function ProfileForm({
           Update your display name or change your password.
         </CardDescription>
       </CardHeader>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         <CardContent className="flex flex-col gap-5">
           <FieldGroup>
             <Field>
