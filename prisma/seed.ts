@@ -3,11 +3,11 @@ import bcrypt from "bcryptjs";
 import { prisma } from "../lib/db/prisma";
 
 async function main() {
-  const passwordHash = await bcrypt.hash("password@123!", 12);
+  const passwordHash = await bcrypt.hash("password@123", 12);
 
   const admin = await prisma.user.upsert({
     where: { email: "admin@gmail.com" },
-    update: {},
+    update: { passwordHash },
     create: {
       name: "Platform Admin",
       email: "admin@gmail.com",
@@ -19,7 +19,7 @@ async function main() {
 
   const tester = await prisma.user.upsert({
     where: { email: "tester@gmail.com" },
-    update: {},
+    update: { passwordHash },
     create: {
       name: "Alex Tester",
       email: "tester@gmail.com",
@@ -31,7 +31,7 @@ async function main() {
 
   const developer = await prisma.user.upsert({
     where: { email: "developer@gmail.com" },
-    update: {},
+    update: { passwordHash },
     create: {
       name: "Sam Developer",
       email: "developer@gmail.com",
