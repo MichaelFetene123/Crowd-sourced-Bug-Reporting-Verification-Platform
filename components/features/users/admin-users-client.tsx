@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Loader2Icon, PencilIcon, PlusIcon, ShieldAlertIcon } from "lucide-react";
-import { TableSkeleton } from "@/components/skeletons/table-skeleton";
+import { UsersSkeleton } from "@/components/skeletons/users-skeleton";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -138,7 +138,7 @@ export function AdminUsersClient({
   }
 
   if (isLoading && users.length === 0) {
-    return <TableSkeleton rows={5} columns={6} />;
+    return <UsersSkeleton />;
   }
 
   return (

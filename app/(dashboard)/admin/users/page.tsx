@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getUsersAction } from "@/server/controllers/users.controller";
-import { TableSkeleton } from "@/components/skeletons/table-skeleton";
+import { UsersSkeleton } from "@/components/skeletons/users-skeleton";
 import { AdminUsersClient } from "@/components/features/users/admin-users-client";
 import { getActiveSessionUser } from "@/server/permissions/rbac";
 
@@ -30,7 +30,7 @@ export default function AdminUsersPage() {
           accounts.
         </p>
       </div>
-      <Suspense fallback={<TableSkeleton rows={6} columns={6} />}>
+      <Suspense fallback={<UsersSkeleton />}>
         <AdminUsersContent />
       </Suspense>
     </div>
