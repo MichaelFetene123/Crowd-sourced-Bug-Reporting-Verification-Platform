@@ -43,9 +43,19 @@ export async function storeConsoleLogsEvidence(
   bugReportId: string,
   rawLogs: string
 ) {
-  const redacted = redactSensitiveText(rawLogs);
-  const file = new File([redacted], `console-logs-${Date.now()}.json`, {
-    type: "application/json",
+  const redacted = redactSensitiveText(rawLogs).trim();
+  let isJson = false;
+  try {
+    JSON.parse(redacted);
+    isJson = true;
+  } catch {
+    isJson = false;
+  }
+
+  const ext = isJson ? "json" : "txt";
+  const mimeType = isJson ? "application/json" : "text/plain";
+  const file = new File([redacted], `console-logs-${Date.now()}.${ext}`, {
+    type: mimeType,
   });
 
   const stored = await storeEvidenceFile({ bugReportId, file });
