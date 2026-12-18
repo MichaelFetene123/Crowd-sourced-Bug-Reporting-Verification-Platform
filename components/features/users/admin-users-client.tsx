@@ -453,7 +453,9 @@ export function AdminUsersClient({
       <AlertDialog
         open={Boolean(deletingUser)}
         onOpenChange={(open) => {
-          if (!open) setDeletingUser(null);
+          if (!open && !deleteMutation.isPending) {
+            setDeletingUser(null);
+          }
         }}
       >
         <AlertDialogContent>
@@ -474,8 +476,9 @@ export function AdminUsersClient({
             <AlertDialogAction
               variant="destructive"
               disabled={deleteMutation.isPending}
-              onClick={async () => {
-                if (!deletingUser) return;
+              onClick={async (e) => {
+                e.preventDefault();
+                if (!deletingUser || deleteMutation.isPending) return;
                 const result = await deleteMutation.mutateAsync({
                   userId: deletingUser.id,
                 });
@@ -490,7 +493,7 @@ export function AdminUsersClient({
                   data-icon="inline-start"
                 />
               )}
-              Delete user
+              {deleteMutation.isPending ? "Deleting..." : "Delete user"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
