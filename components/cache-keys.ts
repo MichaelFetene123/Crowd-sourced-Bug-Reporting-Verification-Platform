@@ -23,5 +23,6 @@ export const QUERY_KEYS = {
   bugReports: (filters?: { projectId?: string; status?: string; severity?: string }) =>
     ["bug-reports", filters ?? {}] as const,
   bugReport: (id: string) => ["bug-reports", id] as const,
+  dashboard: ["dashboard"] as const,
   notifications: ["notifications"] as const,
 } as const;

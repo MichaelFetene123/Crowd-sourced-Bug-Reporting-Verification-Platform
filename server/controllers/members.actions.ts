@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { CACHE_TAGS } from "@/components/cache-keys";
 import { membersController } from "@/server/controllers/members.controller";
 import { requireAuth, requireRole } from "@/server/permissions/rbac";
-import type { ActionResult } from "./auth";
+import type { ActionResult } from "./auth.actions";
 
 export async function getProjectMembersAction(projectId: string) {
   const user = await requireAuth();
@@ -30,6 +30,7 @@ export async function addProjectMemberAction(input: {
   updateTag(CACHE_TAGS.projectMembers(result.projectId));
   updateTag(CACHE_TAGS.projects);
   updateTag(CACHE_TAGS.userProjects(result.userId));
+  updateTag(CACHE_TAGS.notifications(result.userId));
   return { ok: true };
 }
 
@@ -47,6 +48,7 @@ export async function removeProjectMemberAction(input: {
   updateTag(CACHE_TAGS.projectMembers(result.projectId));
   updateTag(CACHE_TAGS.projects);
   updateTag(CACHE_TAGS.userProjects(result.userId));
+  updateTag(CACHE_TAGS.notifications(result.userId));
   return { ok: true };
 }
 

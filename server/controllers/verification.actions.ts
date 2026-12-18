@@ -5,7 +5,7 @@ import { CACHE_TAGS } from "@/components/cache-keys";
 import type { BugStatus } from "@/lib/generated/prisma/enums";
 import { verificationController } from "@/server/controllers/verification.controller";
 import { requireAuth, requireRole } from "@/server/permissions/rbac";
-import type { ActionResult } from "./auth";
+import type { ActionResult } from "./auth.actions";
 
 export async function getAssignableDevelopersAction(projectId: string) {
   await requireRole(["ADMIN"]);

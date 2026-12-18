@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { getBugReportByIdAction } from "@/server/actions/bug-reports";
+import { getBugReportByIdAction } from "@/server/controllers/bug-reports.actions";
 import { BugReportDetailSkeleton } from "@/components/skeletons/bug-report-detail-skeleton";
 import { BugReportDetailClient } from "@/features/bug-reports/bug-report-detail-client";
 import { getActiveSessionUser } from "@/server/permissions/rbac";

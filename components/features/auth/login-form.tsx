@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircleIcon, Loader2Icon, LogInIcon } from "lucide-react";
-import { loginAction } from "@/server/actions/auth";
+import { loginAction } from "@/server/controllers/auth.actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {

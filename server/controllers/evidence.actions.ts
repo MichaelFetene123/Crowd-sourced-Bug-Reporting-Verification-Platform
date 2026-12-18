@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { CACHE_TAGS } from "@/components/cache-keys";
 import { evidenceController } from "@/server/controllers/evidence.controller";
 import { requireAuth } from "@/server/permissions/rbac";
-import type { ActionResult } from "./auth";
+import type { ActionResult } from "./auth.actions";
 
 export async function attachConsoleLogsAction(input: {
   bugReportId: string;

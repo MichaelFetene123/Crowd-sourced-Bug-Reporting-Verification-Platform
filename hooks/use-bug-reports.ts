@@ -6,7 +6,7 @@ import {
   createBugReportAction,
   getBugReportByIdAction,
   getBugReportsAction,
-} from "@/server/actions/bug-reports";
+} from "@/server/controllers/bug-reports.actions";
 import { QUERY_KEYS } from "@/components/cache-keys";
 import type { BugReportFilterInput } from "@/lib/validations/bug-reports";
 
@@ -52,6 +52,7 @@ export function useCreateBugReportMutation() {
       toast.success(`Bug report ${result.data?.bugCode ?? ""} submitted.`);
       queryClient.invalidateQueries({ queryKey: ["bug-reports"] });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projects });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
     },
     onError: () => {
       toast.error("Failed to submit bug report.");

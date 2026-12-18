@@ -78,8 +78,19 @@ export async function addProjectMember(projectId: string, userId: string) {
     };
   }
 
-  const member = await prisma.projectMember.create({
-    data: { projectId, userId },
+  const member = await prisma.$transaction(async (tx) => {
+    const created = await tx.projectMember.create({
+      data: { projectId, userId },
+    });
+
+    await tx.notification.create({
+      data: {
+        userId,
+        message: `You were added to testing project: ${project.name}`,
+      },
+    });
+
+    return created;
   });
 
   return { ok: true as const, member };

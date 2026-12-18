@@ -9,7 +9,7 @@ import {
   getProjectMembersAction,
   joinProjectAction,
   removeProjectMemberAction,
-} from "@/server/actions/members";
+} from "@/server/controllers/members.actions";
 import { QUERY_KEYS } from "@/components/cache-keys";
 
 export type ProjectMemberItem = Awaited<
@@ -60,6 +60,7 @@ export function useAddProjectMemberMutation(projectId: string) {
       });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.project(projectId) });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projects });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
     },
     onError: () => {
       toast.error("Failed to add member.");
@@ -86,6 +87,7 @@ export function useRemoveProjectMemberMutation(projectId: string) {
       });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.project(projectId) });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projects });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
     },
     onError: () => {
       toast.error("Failed to remove member.");

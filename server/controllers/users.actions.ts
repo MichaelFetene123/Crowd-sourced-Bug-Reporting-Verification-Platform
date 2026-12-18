@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { CACHE_TAGS } from "@/components/cache-keys";
 import { usersController } from "@/server/controllers/users.controller";
 import { requireAuth, requireRole } from "@/server/permissions/rbac";
-import type { ActionResult } from "./auth";
+import type { ActionResult } from "./auth.actions";
 
 export async function getUsersAction() {
   await requireRole(["ADMIN"]);

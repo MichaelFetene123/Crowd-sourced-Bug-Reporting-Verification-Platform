@@ -8,7 +8,7 @@ import {
   getMyProfileAction,
   getUsersAction,
   updateProfileAction,
-} from "@/server/actions/users";
+} from "@/server/controllers/users.actions";
 import { QUERY_KEYS } from "@/components/cache-keys";
 
 export type UserListItem = Awaited<ReturnType<typeof getUsersAction>>[number];

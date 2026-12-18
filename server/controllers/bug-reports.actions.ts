@@ -5,7 +5,7 @@ import { CACHE_TAGS } from "@/components/cache-keys";
 import type { BugReportFilterInput } from "@/lib/validations/bug-reports";
 import { bugReportsController } from "@/server/controllers/bug-reports.controller";
 import { requireAuth } from "@/server/permissions/rbac";
-import type { ActionResult } from "./auth";
+import type { ActionResult } from "./auth.actions";
 
 export async function getBugReportsAction(filters?: BugReportFilterInput) {
   const user = await requireAuth();

@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { CACHE_TAGS } from "@/components/cache-keys";
 import { projectsController } from "@/server/controllers/projects.controller";
 import { requireAuth, requireRole } from "@/server/permissions/rbac";
-import type { ActionResult } from "./auth";
+import type { ActionResult } from "./auth.actions";
 
 export async function getProjectsAction() {
   const user = await requireAuth();

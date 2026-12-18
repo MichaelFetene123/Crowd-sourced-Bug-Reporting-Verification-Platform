@@ -12,7 +12,7 @@ import {
   UserIcon,
   UsersIcon,
 } from "lucide-react";
-import { logoutAction } from "@/server/actions/auth";
+import { logoutAction } from "@/server/controllers/auth.actions";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
+import { useNotificationsQuery } from "@/hooks/use-notifications";
 import type { UserRole } from "@/lib/generated/prisma/enums";
 import { cn } from "@/lib/utils";
 
@@ -69,6 +70,9 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const { data: notifications = [] } = useNotificationsQuery();
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
+
   const visibleItems = NAV_ITEMS.filter(
     (item) => !item.adminOnly || user.role === "ADMIN"
   );
@@ -100,7 +104,12 @@ export function AppShell({
                 )}
               >
                 <Icon className="size-4 shrink-0" />
-                <span>{item.label}</span>
+                <span className="flex-1">{item.label}</span>
+                {item.href === "/notifications" && unreadCount > 0 && (
+                  <Badge variant="secondary" className="ml-auto">
+                    {unreadCount}
+                  </Badge>
+                )}
               </Link>
             );
           })}

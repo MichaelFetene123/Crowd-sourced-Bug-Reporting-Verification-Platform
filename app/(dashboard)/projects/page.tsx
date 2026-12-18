@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { getProjectsAction } from "@/server/actions/projects";
+import { getProjectsAction } from "@/server/controllers/projects.actions";
 import { CardGridSkeleton } from "@/components/skeletons/card-grid-skeleton";
 import { ProjectsClient } from "@/features/projects/projects-client";
 import { getActiveSessionUser } from "@/server/permissions/rbac";

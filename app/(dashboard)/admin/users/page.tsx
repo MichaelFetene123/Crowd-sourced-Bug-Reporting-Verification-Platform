@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { getUsersAction } from "@/server/actions/users";
+import { getUsersAction } from "@/server/controllers/users.actions";
 import { TableSkeleton } from "@/components/skeletons/table-skeleton";
 import { AdminUsersClient } from "@/features/users/admin-users-client";
 import { getActiveSessionUser } from "@/server/permissions/rbac";

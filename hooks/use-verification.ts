@@ -8,7 +8,7 @@ import {
   assignDeveloperAction,
   getAssignableDevelopersAction,
   transitionBugStatusAction,
-} from "@/server/actions/verification";
+} from "@/server/controllers/verification.actions";
 
 export function useAssignableDevelopersQuery(
   projectId: string,
@@ -37,6 +37,8 @@ export function useAssignDeveloperMutation(bugReportId: string) {
         queryKey: QUERY_KEYS.bugReport(bugReportId),
       });
       queryClient.invalidateQueries({ queryKey: ["bug-reports"] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.notifications });
     },
     onError: () => {
       toast.error("Failed to assign developer.");
@@ -61,6 +63,8 @@ export function useTransitionBugStatusMutation(bugReportId: string) {
         queryKey: QUERY_KEYS.bugReport(bugReportId),
       });
       queryClient.invalidateQueries({ queryKey: ["bug-reports"] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.notifications });
     },
     onError: () => {
       toast.error("Failed to update status.");
