@@ -18,9 +18,11 @@ test.describe("BugVerify Core E2E Workflows", () => {
 
     await expect(page).toHaveURL(/\/dashboard/, { timeout: 15000 });
     await expect(
-      page.getByRole("heading", { name: /Welcome, Alex Tester/i })
+      page.getByRole("heading", { name: "Dashboard" })
     ).toBeVisible({ timeout: 15000 });
 
+    await page.getByRole("link", { name: "Bug Reports" }).click();
+    await expect(page).toHaveURL(/\/bug-reports/, { timeout: 15000 });
     await page.getByRole("link", { name: "Report Bug" }).click();
     await expect(page).toHaveURL(/\/bug-reports\/new/, { timeout: 15000 });
 

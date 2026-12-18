@@ -1,13 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {
-  ArrowRightIcon,
-  BugIcon,
-  FolderKanbanIcon,
-  PlusIcon,
-  UsersIcon,
-} from "lucide-react";
+import { ArrowRightIcon, BugIcon } from "lucide-react";
 import { SeverityBadge, StatusBadge } from "@/components/shared/bug-badges";
 import { DashboardSkeleton } from "@/components/skeletons/dashboard-skeleton";
 import { Button } from "@/components/ui/button";
@@ -30,11 +24,10 @@ import { useDashboardQuery, type DashboardSummary } from "@/hooks/use-dashboard"
 import type { UserRole } from "@/lib/generated/prisma/enums";
 
 export function DashboardClient({
-  userName,
   role,
   initialSummary,
 }: {
-  userName: string;
+  userName?: string;
   role: UserRole;
   initialSummary: DashboardSummary;
 }) {
@@ -55,45 +48,7 @@ export function DashboardClient({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Welcome, {userName}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {role === "ADMIN"
-              ? "Platform-wide project, bug, and verification overview."
-              : role === "DEVELOPER"
-                ? "Assigned defects and project bug queue."
-                : "Your testing projects, submitted reports, and fix verifications."}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {(role === "TESTER" || role === "ADMIN") && (
-            <Button asChild>
-              <Link href="/bug-reports/new">
-                <PlusIcon data-icon="inline-start" />
-                Report Bug
-              </Link>
-            </Button>
-          )}
-          {role === "ADMIN" && (
-            <Button asChild variant="outline">
-              <Link href="/admin/users">
-                <UsersIcon data-icon="inline-start" />
-                Manage Users
-              </Link>
-            </Button>
-          )}
-          <Button asChild variant="outline">
-            <Link href="/projects">
-              <FolderKanbanIcon data-icon="inline-start" />
-              Projects
-            </Link>
-          </Button>
-        </div>
-      </div>
+      <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
