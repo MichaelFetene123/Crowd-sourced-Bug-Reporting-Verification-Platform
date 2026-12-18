@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Loader2Icon, ShieldCheckIcon, UserCheckIcon } from "lucide-react";
+import { STATUS_STYLES } from "@/components/shared/bug-badges";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -206,14 +207,9 @@ export function BugVerificationPanel({
                 <Button
                   key={nextStatus}
                   type="button"
-                  variant={
-                    nextStatus === "VERIFIED" || nextStatus === "FIXED"
-                      ? "default"
-                      : nextStatus === "REOPENED" || nextStatus === "REJECTED"
-                        ? "destructive"
-                        : "outline"
-                  }
+                  variant="outline"
                   size="sm"
+                  className={STATUS_STYLES[nextStatus]}
                   disabled={transitionMutation.isPending}
                   onClick={() => handleTransition(nextStatus)}
                 >
