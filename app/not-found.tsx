@@ -12,7 +12,7 @@ import {
 
 export default function NotFoundPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-muted/30 px-4 py-12">
+    <main className="fixed inset-0 z-50 flex min-h-screen flex-col items-center justify-center bg-background px-4 py-12">
       <Card className="w-full max-w-md text-center">
         <CardHeader className="justify-items-center gap-3 text-center">
           <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
