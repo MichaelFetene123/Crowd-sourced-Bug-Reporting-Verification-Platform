@@ -14,7 +14,7 @@ export function AppShellSkeleton({ children }: { children: React.ReactNode }) {
         </div>
         <div className="flex flex-1 flex-col gap-2 p-3">
           <Skeleton className="mb-1 h-3 w-16" />
-          {Array.from({ length: 6 }).map((_, idx) => (
+          {Array.from({ length: 5 }).map((_, idx) => (
             <div key={idx} className="flex items-center gap-3 px-2 py-2">
               <Skeleton className="size-4 rounded" />
               <Skeleton className="h-4 w-28" />

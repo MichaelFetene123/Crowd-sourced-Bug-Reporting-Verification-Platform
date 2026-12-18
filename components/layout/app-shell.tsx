@@ -8,7 +8,6 @@ import {
   FolderKanbanIcon,
   LayoutDashboardIcon,
   LogOutIcon,
-  UserIcon,
   UsersIcon,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -57,7 +56,6 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Bug Reports", href: "/bug-reports", icon: BugIcon },
   { label: "Users", href: "/admin/users", icon: UsersIcon, adminOnly: true },
   { label: "Notifications", href: "/notifications", icon: BellIcon },
-  { label: "Profile", href: "/profile", icon: UserIcon },
 ];
 
 function getInitials(name: string) {
@@ -145,20 +143,28 @@ export function AppShell({
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <div className="flex items-center justify-between gap-2 px-1 py-1.5 group-data-[collapsible=icon]:justify-center">
-                <div className="flex min-w-0 items-center gap-2 group-data-[collapsible=icon]:hidden">
-                  <Avatar className="size-8">
-                    <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-                  </Avatar>
-                  <div className="flex min-w-0 flex-col">
-                    <span className="truncate text-sm font-medium">
-                      {user.name}
-                    </span>
-                    <span className="truncate text-xs text-muted-foreground">
-                      {user.role}
-                    </span>
-                  </div>
-                </div>
+              <div className="flex items-center justify-between gap-2 px-1 py-1.5 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:justify-center">
+                <SidebarMenuButton
+                  asChild
+                  size="lg"
+                  isActive={pathname === "/profile"}
+                  tooltip="Profile settings"
+                  className="flex-1"
+                >
+                  <Link href="/profile">
+                    <Avatar className="size-8">
+                      <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex min-w-0 flex-col">
+                      <span className="truncate text-sm font-medium">
+                        {user.name}
+                      </span>
+                      <span className="truncate text-xs text-muted-foreground">
+                        {user.role}
+                      </span>
+                    </div>
+                  </Link>
+                </SidebarMenuButton>
                 <Button
                   type="button"
                   variant="ghost"
