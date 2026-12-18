@@ -14,7 +14,7 @@ const fontMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "BugVerify — Crowdsourced Bug Reporting & Verification Platform",
+  title: "BugVerify - Crowdsourced Bug Reporting & Verification Platform",
   description:
     "Submit structured bug reports with automated evidence collection, investigate defects, and verify fixes.",
 };

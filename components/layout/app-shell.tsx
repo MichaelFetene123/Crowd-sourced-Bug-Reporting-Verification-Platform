@@ -171,6 +171,7 @@ export function AppShell({
                   size="icon"
                   title="Sign out"
                   aria-label="Sign out"
+                  className="hover:bg-destructive/10 hover:text-destructive"
                   disabled={logoutMutation.isPending}
                   onClick={() => logoutMutation.mutate()}
                 >
