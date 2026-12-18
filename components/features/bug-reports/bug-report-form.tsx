@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -108,6 +108,25 @@ export function BugReportForm({
   const [expectedResult, setExpectedResult] = useState("");
   const [actualResult, setActualResult] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const imagePreviews = useMemo(
+    () =>
+      files
+        .map((file, index) => ({ file, index }))
+        .filter((item) => item.file.type.startsWith("image/"))
+        .map((item) => ({
+          ...item,
+          url: URL.createObjectURL(item.file),
+        })),
+    [files]
+  );
+
+  useEffect(() => {
+    return () => {
+      for (const preview of imagePreviews) {
+        URL.revokeObjectURL(preview.url);
+      }
+    };
+  }, [imagePreviews]);
   const [consoleLogs, setConsoleLogs] = useState("");
   const detectedEnv = useSyncExternalStore(
     emptySubscribe,
@@ -487,6 +506,38 @@ export function BugReportForm({
             Allowed: PNG, JPEG, WebP, GIF, WebM, MP4, JSON, TXT, PDF (max 25 MB
             each).
           </FieldDescription>
+          {imagePreviews.length > 0 && (
+            <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              {imagePreviews.map((preview) => (
+                <div
+                  key={`${preview.file.name}-${preview.index}`}
+                  className="flex flex-col gap-1.5 rounded-lg border p-2"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={preview.url}
+                    alt={preview.file.name}
+                    className="h-24 w-full rounded bg-muted/40 object-contain"
+                  />
+                  <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                    <span className="truncate">
+                      {preview.file.name} ({formatBytes(preview.file.size)})
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-7 shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      onClick={() => removeFile(preview.index)}
+                      aria-label={`Remove ${preview.file.name}`}
+                    >
+                      <Trash2Icon className="size-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </Field>
 
         <Field>
