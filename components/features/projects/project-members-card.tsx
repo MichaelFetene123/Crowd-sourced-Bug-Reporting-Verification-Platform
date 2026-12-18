@@ -3,6 +3,16 @@
 import { useState } from "react";
 import { Loader2Icon, Trash2Icon, UserPlusIcon } from "lucide-react";
 import { MembersSkeleton } from "@/components/skeletons/members-skeleton";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -56,6 +66,11 @@ export function ProjectMembersCard({
   const { data: members = [], isLoading } = useProjectMembersQuery(projectId);
   const [addOpen, setAddOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState("");
+  const [removingMember, setRemovingMember] = useState<{
+    id: string;
+    name: string;
+    email: string;
+  } | null>(null);
 
   const { data: eligibleUsers = [], isLoading: loadingEligible } =
     useEligibleUsersQuery(projectId, role === "ADMIN" && addOpen);
@@ -202,9 +217,10 @@ export function ProjectMembersCard({
                           className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                           disabled={removeMutation.isPending}
                           onClick={() =>
-                            removeMutation.mutate({
-                              projectId,
-                              userId: member.user.id,
+                            setRemovingMember({
+                              id: member.user.id,
+                              name: member.user.name,
+                              email: member.user.email,
                             })
                           }
                         >
@@ -220,6 +236,57 @@ export function ProjectMembersCard({
           </div>
         )}
       </CardContent>
+
+      <AlertDialog
+        open={Boolean(removingMember)}
+        onOpenChange={(open) => {
+          if (!open && !removeMutation.isPending) {
+            setRemovingMember(null);
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove project member?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You are about to remove{" "}
+              <span className="font-medium text-foreground">
+                {removingMember?.name}
+              </span>{" "}
+              ({removingMember?.email}) from this project. They will lose access
+              to this project&apos;s bug reports and SDK details.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={removeMutation.isPending}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={removeMutation.isPending}
+              onClick={async (e) => {
+                e.preventDefault();
+                if (!removingMember || removeMutation.isPending) return;
+                const result = await removeMutation.mutateAsync({
+                  projectId,
+                  userId: removingMember.id,
+                });
+                if (result.ok) {
+                  setRemovingMember(null);
+                }
+              }}
+            >
+              {removeMutation.isPending && (
+                <Loader2Icon
+                  className="animate-spin"
+                  data-icon="inline-start"
+                />
+              )}
+              {removeMutation.isPending ? "Removing..." : "Remove member"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }
