@@ -26,6 +26,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { useNotificationsQuery } from "@/hooks/use-notifications";
 import type { UserRole } from "@/lib/generated/prisma/enums";
 import { cn } from "@/lib/utils";
@@ -175,6 +176,7 @@ export function AppShell({
           <div className="hidden md:block" />
           <div className="flex items-center gap-3">
             <Badge variant="secondary">{user.role}</Badge>
+            <ThemeToggle />
             <form action={logoutAction} className="md:hidden">
               <Button type="submit" variant="ghost" size="sm">
                 <LogOutIcon data-icon="inline-start" />

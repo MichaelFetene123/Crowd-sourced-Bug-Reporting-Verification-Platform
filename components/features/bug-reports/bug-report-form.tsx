@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -49,6 +49,17 @@ import type { BugSeverity } from "@/lib/generated/prisma/enums";
 import { createBugReportSchema } from "@/lib/validations/bug-reports";
 import type { EnvironmentInput } from "@/lib/validations/evidence";
 
+const SERVER_ENV_SNAPSHOT: EnvironmentInput = {
+  browser: "Unknown",
+  operatingSystem: "Unknown",
+  deviceType: "Desktop",
+  screenResolution: "Unknown",
+  pageUrl: "",
+  applicationVersion: "1.0.0",
+};
+
+const emptySubscribe = () => () => {};
+
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -79,23 +90,30 @@ export function BugReportForm({
   const [actualResult, setActualResult] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [consoleLogs, setConsoleLogs] = useState("");
-  const [environment, setEnvironment] = useState<EnvironmentInput>(() =>
-    collectBrowserEnvironment(activeProjects[0]?.applicationVersion ?? "1.0.0")
+  const detectedEnv = useSyncExternalStore(
+    emptySubscribe,
+    () => collectBrowserEnvironment(defaultProject?.applicationVersion ?? "1.0.0"),
+    () => SERVER_ENV_SNAPSHOT
   );
+  const [pageUrlOverride, setPageUrlOverride] = useState<string | null>(null);
+  const [appVersionOverride, setAppVersionOverride] = useState<string | null>(
+    null
+  );
+  const selectedProject = activeProjects.find((p) => p.id === projectId);
+  const environment: EnvironmentInput = {
+    ...detectedEnv,
+    pageUrl: pageUrlOverride ?? detectedEnv.pageUrl,
+    applicationVersion:
+      appVersionOverride ??
+      selectedProject?.applicationVersion ??
+      detectedEnv.applicationVersion,
+  };
   const [isReviewing, setIsReviewing] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
 
-  const selectedProject = activeProjects.find((p) => p.id === projectId);
-
   function handleProjectChange(nextProjectId: string) {
     setProjectId(nextProjectId);
-    const nextProject = activeProjects.find((p) => p.id === nextProjectId);
-    if (nextProject) {
-      setEnvironment((prev) => ({
-        ...prev,
-        applicationVersion: nextProject.applicationVersion,
-      }));
-    }
+    setAppVersionOverride(null);
   }
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -469,12 +487,7 @@ export function BugReportForm({
                   <Input
                     id="env-url"
                     value={environment.pageUrl}
-                    onChange={(e) =>
-                      setEnvironment((prev) => ({
-                        ...prev,
-                        pageUrl: e.target.value,
-                      }))
-                    }
+                    onChange={(e) => setPageUrlOverride(e.target.value)}
                     required
                   />
                 </Field>
@@ -483,12 +496,7 @@ export function BugReportForm({
                   <Input
                     id="env-version"
                     value={environment.applicationVersion}
-                    onChange={(e) =>
-                      setEnvironment((prev) => ({
-                        ...prev,
-                        applicationVersion: e.target.value,
-                      }))
-                    }
+                    onChange={(e) => setAppVersionOverride(e.target.value)}
                     required
                   />
                 </Field>
