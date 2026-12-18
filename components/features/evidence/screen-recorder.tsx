@@ -183,11 +183,13 @@ export function ScreenRecorder({
             <Button
               type="button"
               variant="ghost"
-              size="sm"
+              size="icon"
+              className="size-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
               onClick={clearPreview}
+              aria-label="Clear preview"
+              title="Clear preview"
             >
-              <Trash2Icon data-icon="inline-start" />
-              Clear preview
+              <Trash2Icon className="size-4" />
             </Button>
           </div>
         </div>
